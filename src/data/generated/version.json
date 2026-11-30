@@ -1,6 +1,6 @@
 {
-  "ncpSha": "0adb1c2e274f3c75a71dcc5bb51dd8a2e759ad9b",
-  "ncpSyncedAt": "2026-11-23T17:36:52Z",
+  "ncpSha": "32a5ca2de59f8e104b06e96d122f89d35f6f76be",
+  "ncpSyncedAt": "2026-11-30T18:38:24Z",
   "showdownVersion": "0.11.11",
   "usageMonths": {
     "adv": [],
@@ -121,5 +121,5 @@
     }
   },
   "namesSnapshotDate": "2026-11-12",
-  "builtAt": "2026-11-23T17:38:59.798Z"
+  "builtAt": "2026-11-30T18:40:20.596Z"
 }

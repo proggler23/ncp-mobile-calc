@@ -363,6 +363,7 @@
     "Aegislash-Shield",
     "Minior-Down",
     "Minior-Up",
+    "Pikachu-Cap",
     "Wishiwashi-Solo"
    ],
    "sdOnly": []
@@ -825,6 +826,7 @@
     "Aegislash-Shield",
     "Minior-Down",
     "Minior-Up",
+    "Pikachu-Cap",
     "Wishiwashi-Solo"
    ],
    "sdOnly": []
@@ -1060,9 +1062,13 @@
     "Aegislash-Shield",
     "Minior-Down",
     "Minior-Up",
+    "Pikachu-Cap",
+    "Tatsugiri-Curly",
     "Wishiwashi-Solo"
    ],
-   "sdOnly": []
+   "sdOnly": [
+    "Tatsugiri"
+   ]
   },
   "moves": {
    "ncpOnly": [
@@ -1197,10 +1203,15 @@
   "species": {
    "ncpOnly": [
     "Aegislash-Shield",
-    "Mega Tatsugiri"
+    "Mega Tatsugiri",
+    "Tatsugiri-Curly"
    ],
    "sdOnly": [
-    "Klefki"
+    "Klefki",
+    "Tatsugiri",
+    "Tatsugiri-Curly-Mega",
+    "Tatsugiri-Droopy-Mega",
+    "Tatsugiri-Stretchy-Mega"
    ]
   },
   "moves": {
@@ -1616,6 +1627,8 @@
     "Mega Tatsugiri",
     "Minior-Down",
     "Minior-Up",
+    "Pikachu-Cap",
+    "Tatsugiri-Curly",
     "Wishiwashi-Solo"
    ],
    "sdOnly": [

@@ -24,15 +24,15 @@ cannot be calculated.
 | dpp | moves | 478 | 478 | 0 | 0 | 0 | 483 | 478 | 5 |
 | dpp | items | 164 | 162 | 0 | 2 | 0 | 210 | 162 | 48 |
 | dpp | abilities | 123 | 123 | 0 | 0 | 0 | 123 | 123 | 0 |
-| bw | species | 668 | 668 | 0 | 0 | 0 | 694 | 694 | 0 |
+| bw | species | 669 | 669 | 0 | 0 | 0 | 694 | 694 | 0 |
 | bw | moves | 570 | 570 | 0 | 0 | 0 | 575 | 570 | 5 |
 | bw | items | 196 | 194 | 0 | 2 | 0 | 239 | 194 | 45 |
 | bw | abilities | 164 | 164 | 0 | 0 | 0 | 164 | 164 | 0 |
-| xy | species | 800 | 799 | 0 | 1 | 0 | 834 | 834 | 0 |
+| xy | species | 806 | 805 | 0 | 1 | 0 | 834 | 834 | 0 |
 | xy | moves | 628 | 627 | 1 | 0 | 0 | 634 | 627 | 7 |
 | xy | items | 238 | 236 | 0 | 2 | 0 | 284 | 236 | 48 |
 | xy | abilities | 191 | 191 | 0 | 0 | 0 | 191 | 191 | 0 |
-| sm | species | 919 | 915 | 0 | 4 | 0 | 984 | 984 | 0 |
+| sm | species | 921 | 916 | 0 | 5 | 0 | 984 | 984 | 0 |
 | sm | moves | 719 | 718 | 1 | 0 | 0 | 725 | 718 | 7 |
 | sm | items | 297 | 282 | 13 | 2 | 0 | 339 | 282 | 57 |
 | sm | abilities | 233 | 233 | 0 | 0 | 0 | 233 | 233 | 0 |
@@ -40,19 +40,19 @@ cannot be calculated.
 | lgpe | moves | 225 | 222 | 1 | 2 | 0 | 224 | 222 | 2 |
 | lgpe | items | 0 | 0 | 0 | 0 | 0 | 339 | 0 | 339 |
 | lgpe | abilities | 0 | 0 | 0 | 0 | 0 | 1 | 0 | 1 |
-| swsh | species | 1038 | 730 | 304 | 4 | 0 | 805 | 805 | 0 |
+| swsh | species | 1041 | 732 | 304 | 5 | 0 | 805 | 805 | 0 |
 | swsh | moves | 835 | 659 | 143 | 33 | 0 | 665 | 659 | 6 |
 | swsh | items | 306 | 187 | 117 | 2 | 0 | 354 | 187 | 167 |
 | swsh | abilities | 266 | 266 | 0 | 0 | 0 | 267 | 267 | 0 |
-| sv | species | 1201 | 825 | 372 | 2 | 2 | 876 | 876 | 0 |
+| sv | species | 1209 | 831 | 372 | 4 | 2 | 876 | 875 | 1 |
 | sv | moves | 928 | 681 | 208 | 0 | 39 | 685 | 681 | 4 |
 | sv | items | 320 | 182 | 136 | 2 | 0 | 249 | 182 | 67 |
 | sv | abilities | 306 | 306 | 0 | 0 | 0 | 310 | 310 | 0 |
-| za | species | 495 | 492 | 1 | 2 | 0 | 513 | 512 | 1 |
+| za | species | 501 | 497 | 1 | 3 | 0 | 513 | 508 | 5 |
 | za | moves | 340 | 312 | 27 | 1 | 0 | 312 | 312 | 0 |
 | za | items | 170 | 70 | 94 | 6 | 0 | 249 | 70 | 179 |
 | za | abilities | 0 | 0 | 0 | 0 | 0 | 203 | 0 | 203 |
-| champions | species | 1247 | 348 | 894 | 1 | 4 | 368 | 364 | 4 |
+| champions | species | 1255 | 352 | 896 | 1 | 6 | 368 | 364 | 4 |
 | champions | moves | 929 | 510 | 379 | 0 | 40 | 511 | 510 | 1 |
 | champions | items | 365 | 166 | 191 | 0 | 8 | 166 | 166 | 0 |
 | champions | abilities | 313 | 221 | 91 | 1 | 0 | 224 | 224 | 0 |
@@ -265,7 +265,7 @@ Showdown-only (0): -
 
 ### species
 
-NCP-only, default dex (4): Aegislash-Shield, Wishiwashi-Solo, Minior-Up, Minior-Down
+NCP-only, default dex (5): Aegislash-Shield, Pikachu-Cap, Wishiwashi-Solo, Minior-Up, Minior-Down
 
 NCP-only, National Dex only (0): -
 
@@ -333,7 +333,7 @@ Showdown-only (1): No Ability
 
 ### species
 
-NCP-only, default dex (4): Aegislash-Shield, Wishiwashi-Solo, Minior-Up, Minior-Down
+NCP-only, default dex (5): Aegislash-Shield, Pikachu-Cap, Wishiwashi-Solo, Minior-Up, Minior-Down
 
 NCP-only, National Dex only (0): -
 
@@ -367,11 +367,11 @@ Showdown-only (0): -
 
 ### species
 
-NCP-only, default dex (2): Minior-Up, Minior-Down
+NCP-only, default dex (4): Pikachu-Cap, Minior-Up, Minior-Down, Tatsugiri-Curly
 
 NCP-only, National Dex only (2): Aegislash-Shield, Wishiwashi-Solo
 
-Showdown-only (0): -
+Showdown-only (1): Tatsugiri
 
 ### moves
 
@@ -401,11 +401,11 @@ Showdown-only (0): -
 
 ### species
 
-NCP-only, default dex (2): Aegislash-Shield, Mega Tatsugiri
+NCP-only, default dex (3): Aegislash-Shield, Tatsugiri-Curly, Mega Tatsugiri
 
 NCP-only, National Dex only (0): -
 
-Showdown-only (1): Klefki
+Showdown-only (5): Klefki, Tatsugiri, Tatsugiri-Curly-Mega, Tatsugiri-Droopy-Mega, Tatsugiri-Stretchy-Mega
 
 ### moves
 
@@ -437,7 +437,7 @@ Showdown-only (203): Adaptability, Aerilate, Aftermath, Air Lock, Analytic, Ange
 
 NCP-only, default dex (1): Aegislash-Shield
 
-NCP-only, National Dex only (4): Wishiwashi-Solo, Minior-Up, Minior-Down, Mega Tatsugiri
+NCP-only, National Dex only (6): Pikachu-Cap, Wishiwashi-Solo, Minior-Up, Minior-Down, Tatsugiri-Curly, Mega Tatsugiri
 
 Showdown-only (4): Cramorant-Gorging, Cramorant-Gulping, Minior-Meteor, Ogerpon-Teal-Tera
 
