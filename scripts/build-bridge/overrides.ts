@@ -17,7 +17,8 @@ export const SPECIES_OVERRIDES: Record<string, string> = {
   'Lycanroc-Midday': 'lycanroc',
   'Mega Garchomp Z': 'garchompmegaz',
   'Mega Meowstic': 'meowsticmmega',
-  'Mega Tatsugiri': 'tatsugirimega',
+  'Tatsugiri-Curly': 'tatsugiri',
+  'Mega Tatsugiri': 'tatsugiricurlymega',
 }
 
 export const MOVE_OVERRIDES: Record<string, string> = {}

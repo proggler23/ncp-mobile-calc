@@ -44,15 +44,15 @@ cannot be calculated.
 | swsh | moves | 835 | 659 | 143 | 33 | 0 | 665 | 659 | 6 |
 | swsh | items | 306 | 187 | 117 | 2 | 0 | 354 | 187 | 167 |
 | swsh | abilities | 266 | 266 | 0 | 0 | 0 | 267 | 267 | 0 |
-| sv | species | 1209 | 831 | 372 | 4 | 2 | 876 | 875 | 1 |
+| sv | species | 1209 | 832 | 372 | 3 | 2 | 876 | 876 | 0 |
 | sv | moves | 928 | 681 | 208 | 0 | 39 | 685 | 681 | 4 |
 | sv | items | 320 | 182 | 136 | 2 | 0 | 249 | 182 | 67 |
 | sv | abilities | 306 | 306 | 0 | 0 | 0 | 310 | 310 | 0 |
-| za | species | 501 | 497 | 1 | 3 | 0 | 513 | 508 | 5 |
+| za | species | 501 | 499 | 1 | 1 | 0 | 513 | 512 | 1 |
 | za | moves | 340 | 312 | 27 | 1 | 0 | 312 | 312 | 0 |
 | za | items | 170 | 70 | 94 | 6 | 0 | 249 | 70 | 179 |
 | za | abilities | 0 | 0 | 0 | 0 | 0 | 203 | 0 | 203 |
-| champions | species | 1255 | 352 | 896 | 1 | 6 | 368 | 364 | 4 |
+| champions | species | 1255 | 352 | 898 | 1 | 4 | 368 | 364 | 4 |
 | champions | moves | 929 | 510 | 379 | 0 | 40 | 511 | 510 | 1 |
 | champions | items | 365 | 166 | 191 | 0 | 8 | 166 | 166 | 0 |
 | champions | abilities | 313 | 221 | 91 | 1 | 0 | 224 | 224 | 0 |
@@ -367,11 +367,11 @@ Showdown-only (0): -
 
 ### species
 
-NCP-only, default dex (4): Pikachu-Cap, Minior-Up, Minior-Down, Tatsugiri-Curly
+NCP-only, default dex (3): Pikachu-Cap, Minior-Up, Minior-Down
 
 NCP-only, National Dex only (2): Aegislash-Shield, Wishiwashi-Solo
 
-Showdown-only (1): Tatsugiri
+Showdown-only (0): -
 
 ### moves
 
@@ -401,11 +401,11 @@ Showdown-only (0): -
 
 ### species
 
-NCP-only, default dex (3): Aegislash-Shield, Tatsugiri-Curly, Mega Tatsugiri
+NCP-only, default dex (1): Aegislash-Shield
 
 NCP-only, National Dex only (0): -
 
-Showdown-only (5): Klefki, Tatsugiri, Tatsugiri-Curly-Mega, Tatsugiri-Droopy-Mega, Tatsugiri-Stretchy-Mega
+Showdown-only (1): Klefki
 
 ### moves
 
@@ -437,7 +437,7 @@ Showdown-only (203): Adaptability, Aerilate, Aftermath, Air Lock, Analytic, Ange
 
 NCP-only, default dex (1): Aegislash-Shield
 
-NCP-only, National Dex only (6): Pikachu-Cap, Wishiwashi-Solo, Minior-Up, Minior-Down, Tatsugiri-Curly, Mega Tatsugiri
+NCP-only, National Dex only (4): Pikachu-Cap, Wishiwashi-Solo, Minior-Up, Minior-Down
 
 Showdown-only (4): Cramorant-Gorging, Cramorant-Gulping, Minior-Meteor, Ogerpon-Teal-Tera
 
