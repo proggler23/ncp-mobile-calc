@@ -363,7 +363,7 @@ jobs:
             "- [ ] Check the detector warnings above",
             "- [ ] Verify the species / item lists against the official regulation announcement",
             "- [ ] Set `verified: true` in `scripts/build-data/regulations/manual.json` once confirmed",
-            "- [ ] Add Smogon usage stats for the new format once they exist (rerun `npm run build:data`)",
+            "- [ ] Smogon usage is discovered automatically once stats exist (no config edit needed)",
             "- [ ] Tests derive the default and order from data; only update regulation-specific assertions (e.g. items newly legal/illegal) if any fail",
             "- [ ] Do not push commits to this branch: every run of the regulation watch rebuilds it from the default branch and force-pushes it, which discards reviewer commits. For manual changes, check the branch out under a new name, push that and open a PR from it, then close this one (the watch recreates this PR weekly until the regulation is on the default branch).",
             "",

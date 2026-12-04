@@ -84,7 +84,8 @@ in the NCP sync result, `--base <ref>` to compare against another commit than `H
 
 Thresholds live in `THRESHOLDS` (`scripts/check-data/gates.ts`). Notes (never affect the status):
 German names that fell back to English, usage stats that were unavailable (committed sets kept),
-known data quirks. Anomaly with nothing to commit (e.g. vendored file removed upstream: nothing is
+auto-discovered regulations without Smogon stats yet (`champions/<id>: no Smogon usage stats yet
+(auto-discovery)`; `usage fetch failed (...)`), common-set formats skipped for too few battles, usage discovery unavailable (auto formats skipped), known data quirks. Anomaly with nothing to commit (e.g. vendored file removed upstream: nothing is
 re-vendored) fails the job instead of opening an empty PR.
 
 ## Running locally
@@ -150,9 +151,10 @@ Review checklist (the PR body repeats it):
    not an authoritative source; correct `manual.json` where they differ.
 3. Set `verified: true` in `manual.json` once confirmed, and add the announcement to `source` (until
    then `source` names the Showdown commit).
-4. When Smogon stats exist for the new format, add `usage: { id, months }` to its entry in `config.ts`
-   (months newest first), then run `npm run build:data -- --refresh`. Until then the app shows no
-   "Popular" section for the regulation.
+4. No config edit for usage: a regulation without `usage` in `config.ts` gets its Smogon usage
+   discovered automatically (see "Popular lists", bullet "Usage discovery"). Until Smogon publishes stats for its
+   format, the regulation is _pending_: no "Popular" section, gate note only. Once the stats exist,
+   the next weekly refresh fills it in. To pin fixed months instead, add `usage: { id, months }`.
 5. Check the rest of the diff: the new default in `config.ts`, the entry in `genRegulations.ts`, the
    `manual.json` entry (`base`, deltas, restated learnsets), the regenerated `regulations.json`,
    `version.json`, the bridge and share-id files. The usage-derived files (`sets.json`, `popular.json`,
@@ -198,7 +200,11 @@ Example: **Reg M-D** (`regmd`, live from 2 Dec 2026) is the current default. It 
 Pokémon alongside four Mega Evolutions"). Its 8 item unbans (Adrenaline Orb, Assault Vest, Choice Band,
 Choice Specs, Flame Orb, Mirror Herb, Toxic Orb, Weakness Policy) follow Showdown master and are not in
 the official announcement; the entry's `note` says so even though `verified` is `true`. It has no
-`usage` yet (first Smogon stats expected around early January 2027), so it has no "Popular" section.
+`usage`, so its Smogon usage is discovered automatically: the format id is
+`gen9championsvgc2026regmd` (the Showdown format name without a trailing "(Bo3)" / "(Bo<number>)", through
+`toID`). Stats for December 2026 are expected around 1-2 January 2027, so its "Popular" section and
+its common sets should appear with the first weekly refresh after that (Monday 4 January 2027,
+06:00 UTC), with no config edit. Until then it is pending and has no "Popular" section.
 
 ### Other notes
 
@@ -220,16 +226,55 @@ Champions stat-point spreads). Names are mapped to Showdown ids and entries outs
 regulation has its own format and month).
 
 - Source per regulation: `RegConfig.usage` in `config.ts` (`{ id, months }`; months = candidates, newest
-  first). Cutoff 1760, falling back to 1630 / 1500 / 0 per month, then to the next candidate month.
-  Regulations without Smogon stats simply have no `usage` and no popular section in the app.
+  first), or the automatic discovery described next. Cutoff 1760, falling back to 1630 / 1500 / 0 per
+  month, then to the next candidate month.
+- Usage discovery (`scripts/build-data/usage-discovery.ts`): a regulation with a `format` but no
+  `usage` is discovered automatically.
+  - Smogon id: the Showdown format name without a trailing "(Bo3)" / "(Bo<number>)", through `toID`. For
+    example `[Gen 9 Champions] VGC 2026 Reg M-D` gives `gen9championsvgc2026regmd`.
+  - Months: the newest four `YYYY-MM` entries of the index on https://www.smogon.com/stats/, newest first,
+    plus the months of the previously committed data of that format (the committed `popular.json`
+    entry and the `sets.json` sets), also when they left the four-month window. So data of a finished
+    regulation stays reachable and is not silently lost or replaced by older formats; no extra note is
+    needed because the committed month is always a candidate.
+  - File choice: the same as for the common sets (`chooseChaos`): cutoffs 1760 / 1630 / 1500 / 0, at
+    least 20 species, the most battles across the candidate months (the search stops early at a month
+    with 5000 battles or more).
+  - Explicit `usage` always wins. Set `usage: { id, months }` to pin a regulation to fixed months, e.g.
+    once it is over. If Smogon has no usable stats for an explicit `usage`, the regulation has no
+    popular data and the schema gate fails.
+  - No stats yet: a discovered regulation without usable stats is **pending**, which is not an error.
+    Its previously committed popular entry is kept if there is one. Otherwise its id is listed in
+    `sources.json` -> `gens.<gen>.popularPending`, and the gate note "no Smogon usage stats yet
+    (auto-discovery)" is shown. Nothing is written for it until stats exist.
+  - Discovery failure (the stats index cannot be read): no auto format is fetched. Their committed common
+    sets are kept (at their normal priority, before the explicit formats; the format id comes from the
+    regulation's `format`, no network needed). Auto regulations
+    keep their committed popular entry, or are listed as unchecked when there is none (`popularUnchecked`
+    in `sources.json`, gate note "usage not checked (discovery unavailable)"; not "pending"); explicit regulations and
+    the explicit common-set formats are unaffected. The error is recorded as `usageDiscoveryError` in
+    `sources.json` and shown as a gate note ("Usage discovery unavailable ..."). See
+    `scripts/build-data/README.md`.
+  - Fetch error (e.g. a transient 5xx) of an auto regulation's stats file: the committed entry is kept;
+    without one the id is listed in `sources.json` -> `gens.<gen>.popularFailed` (`{ id, reason }`) and
+    the gate note is "<gen>/<id>: usage fetch failed (<reason>)" (not "no stats yet").
+  - Common sets: an auto format's chosen stats file needs at least 1000 battles
+    (`MIN_AUTO_SETS_BATTLES` in `sets.ts`); below that the format is skipped for the sets (its species fall
+    through to the next format; if the format has previously committed sets they are kept instead) and recorded in `sources.json` -> `gens.<gen>.setsThin`
+    (`{ format, month, battles }`, gate note). The Popular list is not affected. An auto format that
+    errors or has no data keeps its sets of the previous build; a fetch error never triggers the whole-gen
+    `usageFallback` for an auto format. Explicit formats have no minimum.
+  - `sources.json` -> `gens.<gen>.popular.<regId>.usageSource` is `config` (explicit) or `auto`.
 - Same fallback as the sets: if a regulation's download fails or has no usable stats, the previously
   committed entry for that regulation is kept (`sources.json` -> `gens.<gen>.popularFallback`).
 - Refresh: `npm run build:data -- --refresh` (champions, also in the weekly job; `UPDATE_PATHS`
-  already covers `src/data/generated`). sv is frozen: `npm run build:data -- --gen sv`. New
-  regulation: add `usage` to its `RegConfig`; the gates (`check:generated`, `check:data`) fail when a
-  configured regulation lacks popular data, validate the schema (ids in the dex, sorted, <= 10
-  entries, 0 < pct <= 100) and compare the species count per regulation with `HEAD` (>5 % drop =
-  anomaly, >= 50 % or a regulation disappearing = fail).
+  already covers `src/data/generated`). sv is frozen: `npm run build:data -- --gen sv`. A new
+  regulation needs no config edit for its Popular section. The gates (`check:generated`,
+  `check:data`) fail when a regulation with explicit `usage` lacks popular data. They validate the
+  schema (ids in the dex, sorted, <= 10 entries, 0 < pct <= 100) and compare the species count per
+  regulation with `HEAD` (>5 % drop = anomaly, >= 50 % or a regulation disappearing = fail). A large
+  change of the popular data can therefore turn the weekly run into a review PR (anomaly) instead of
+  a push.
 - Provenance: `version.json` -> `popular` (format, month, cutoff per regulation), shown in the menu
   under "Popular lists" for the active regulation.
 - In the app (`state/popular.ts`, `ui/SearchOverlay.tsx`): the move, item, ability and nature pickers

@@ -10,6 +10,8 @@ import type {
   PopularSpecies,
 } from '../../src/data/types'
 import type { RegConfig } from './config'
+import { discoverMonths, effectiveUsage, errorMessage, isAuto } from './usage-discovery'
+import type { PreviousMonths, UsageSource } from './usage-discovery'
 import { chooseChaos } from './sets'
 import type { ChaosSpeciesLike, ChosenFormat } from './sets'
 import type { RawGen } from './dex-sources'
@@ -128,13 +130,26 @@ export interface PopularBuild {
   file: PopularFile | undefined
   /** regulation ids whose data could not be refreshed (previous snapshot kept) */
   kept: string[]
-  /** regulation ids with no data at all */
+  /** regulation ids with no data at all (explicit `usage`, or discovery failed) */
   missing: string[]
+  /** auto-discovered regulations Smogon has no stats for yet (not an error) */
+  pending: string[]
+  /** auto regulations with no committed entry whose usage could not be checked (discovery failed) */
+  unchecked: string[]
+  /** auto regulations without committed entry whose stats download failed (not "no stats yet") */
+  failed: { id: string; reason: string }[]
+  /** how each regulation's usage was determined */
+  usageSource: Record<string, UsageSource>
+  /**
+   * why auto-discovery was unavailable (auto regulations were kept/unchecked; explicit ones
+   * unaffected)
+   */
+  discoveryError?: string
 }
 
 /**
- * Popular data of every regulation that has `usage` configured. Per regulation: chosen month /
- * cutoff as for the sets (cutoff 1760, then 1630, 1500; newest candidate month with a usable
+ * Popular data of every regulation with explicit `usage` or an auto-discovered one
+ * (usage-discovery.ts). Per regulation: chosen month / cutoff as for the sets (cutoff 1760, then 1630, 1500; newest candidate month with a usable
  * file). When the download fails or nothing usable exists, the regulation's entry of the
  * previously committed file is kept.
  */
@@ -143,28 +158,83 @@ export async function buildPopular(
   regs: readonly RegConfig[],
   previous: PopularFile | undefined,
   choose: (f: NonNullable<RegConfig['usage']>) => Promise<ChosenFormat | null> = chooseChaos,
+  months: () => Promise<string[]> = discoverMonths,
+  extraMonths?: PreviousMonths,
 ): Promise<PopularBuild> {
   const out: PopularFile = { source: 'smogon', regs: {} }
   const kept: string[] = []
   const missing: string[] = []
+  const pending: string[] = []
+  const unchecked: string[] = []
+  const failed: { id: string; reason: string }[] = []
+  const usageSource: Record<string, UsageSource> = {}
+  let discoveryError: string | undefined
   for (const reg of regs) {
-    if (!reg.usage) continue
+    if (!reg.usage && !isAuto(reg)) continue
+    const old = previous?.regs[reg.id]
+    usageSource[reg.id] = isAuto(reg) ? 'auto' : 'config'
+    // months of the committed data stay candidates (an auto regulation outside the discovery window)
+    const prevMonths = new Map([...(extraMonths ?? [])])
+    if (old) prevMonths.set(old.format, [...(prevMonths.get(old.format) ?? []), old.month])
+    let fetchFailed = false
     try {
-      const chosen = await choose(reg.usage)
-      if (!chosen) throw new Error(`no usable stats for ${reg.usage.id}`)
+      let eff
+      try {
+        eff = await effectiveUsage(reg, months, prevMonths)
+      } catch (e) {
+        // only auto regulations reach discovery; explicit `usage` never calls it
+        discoveryError = errorMessage(e)
+        console.warn(
+          `  [popular] ${reg.id}: usage discovery unavailable: ${discoveryError}; auto format skipped${old ? '; keeping committed data' : ''}`,
+        )
+        if (old) {
+          out.regs[reg.id] = old
+          kept.push(reg.id)
+        } else unchecked.push(reg.id)
+        continue
+      }
+      if (!eff) continue
+      let chosen: ChosenFormat | null
+      try {
+        chosen = await choose(eff.usage)
+      } catch (e) {
+        fetchFailed = true
+        throw e
+      }
+      if (!chosen) {
+        if (eff.source === 'auto') {
+          // Smogon has no (usable) stats for the derived format yet: not an error
+          console.warn(`  [popular] ${reg.id}: no Smogon stats yet for ${eff.usage.id}`)
+          if (old) {
+            out.regs[reg.id] = old
+            kept.push(reg.id)
+          } else pending.push(reg.id)
+          continue
+        }
+        throw new Error(`no usable stats for ${eff.usage.id}`)
+      }
       const built = buildPopularRegulation(raw, chosen)
       if (!Object.keys(built.species).length) throw new Error('no species with popular data')
       out.regs[reg.id] = built
     } catch (e) {
-      const old = previous?.regs[reg.id]
       console.warn(
         `  [popular] ${reg.id}: ${e instanceof Error ? e.message : String(e)}${old ? '; keeping committed data' : ''}`,
       )
       if (old) {
         out.regs[reg.id] = old
         kept.push(reg.id)
-      } else missing.push(reg.id)
+      } else if (isAuto(reg) && fetchFailed) failed.push({ id: reg.id, reason: errorMessage(e) })
+      else missing.push(reg.id)
     }
   }
-  return { file: Object.keys(out.regs).length ? out : undefined, kept, missing }
+  return {
+    file: Object.keys(out.regs).length ? out : undefined,
+    kept,
+    missing,
+    pending,
+    unchecked,
+    failed,
+    usageSource,
+    ...(discoveryError ? { discoveryError } : {}),
+  }
 }

@@ -2,6 +2,7 @@ import { createRequire } from 'node:module'
 import path from 'node:path'
 import type { GenConfig } from './config'
 import { nameKey } from './names'
+import { toID } from '../shared/id'
 
 /** Language-free intermediate entity data. */
 export interface RawSpecies {
@@ -89,8 +90,6 @@ export interface DexLike {
   items: { get(n: string): DexEntity; all(): DexEntity[] }
   abilities: { get(n: string): DexEntity; all(): DexEntity[] }
 }
-
-const toID = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, '')
 
 function toRawSpecies(s: DexSpecies, dex: DexLike): RawSpecies {
   const isForme = s.baseSpecies && s.baseSpecies !== s.name

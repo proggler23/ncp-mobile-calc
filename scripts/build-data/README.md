@@ -26,15 +26,54 @@ written unless selected with `--all` / `--gen`.
    keyed by the Showdown id of the English name) plus the hand-maintained `names/overrides.de.json`
    (overrides win). PokeAPI is contacted only with `--update-names`. Entities without a German name
    fall back to English and are listed in the gate report.
-3. `sets.ts` - top 3 spreads per species from Smogon `chaos` stats of the VGC formats in `config.ts`.
-   Optional: if the download fails or no usable stats exist any more, the last committed `sets.json`
-   is kept (recorded as `usageFallback` in `sources.json`). Usage months are visible in
-   `version.json` (`usageMonths`).
+3. `sets.ts` - top 3 spreads per species from Smogon `chaos` stats of the VGC formats. The format list
+   is `effectiveVgc` (`usage-discovery.ts`): the formats of regulations without an explicit `usage`
+   (auto-discovered, config order = newest regulation first), then the `vgc` list of `config.ts`;
+   duplicate ids are dropped. Optional: if the download fails or no usable stats exist any more, the
+   last committed `sets.json` is kept (recorded as `usageFallback` in `sources.json`). Usage months
+   are visible in `version.json` (`usageMonths`).
 4. `sets-merge.ts` + `sets/curated.json` - curated sets layered over the generated ones
    (schema documented in the JSON's `$comment` and in docs/MAINTENANCE.md).
    4b. `popular.ts` - top 10 moves/items/abilities/natures per species for each regulation with a
-   `usage` format in `config.ts` -> `popular.json` (see docs/MAINTENANCE.md, "Popular lists"). Same
-   downloads/fallbacks as `sets.ts` (`chooseChaos`).
+   `usage` (explicit, or auto-discovered, see below) -> `popular.json` (see docs/MAINTENANCE.md,
+   "Popular lists"). Same downloads/fallbacks as `sets.ts` (`chooseChaos`).
+
+## Usage discovery (Smogon stats)
+
+Every regulation (`RegConfig`) with a `format` gets its Smogon usage from one of two sources:
+
+- **Explicit** (`usage: { id, months }` in `config.ts`): used as written. Pins the format id and the
+  candidate months (newest first). Current examples: Reg M-C, M-B, M-A and the frozen gens.
+- **Auto** (no `usage`): discovered at build time (`usage-discovery.ts`).
+  - Smogon id: the `format` name with a trailing `(Bo3)` / `(Bo<number>)` removed, then `toID`
+    (`[Gen 9 Champions] VGC 2026 Reg M-D` -> `gen9championsvgc2026regmd`).
+  - Months: the newest four `YYYY-MM` directories listed on https://www.smogon.com/stats/, plus the
+    months of the previously committed data of that format (popular.json entry, sets.json sets), so
+    data that left the window stays reachable (`VgcFormat.extraMonths`).
+  - The stats file is chosen as for the common sets (`chooseChaos`): cutoffs 1760, 1630, 1500, 0,
+    at least 20 species, most battles.
+  - A regulation whose format has no stats yet is **pending**: not an error, no popular section,
+    the gates list it as a note (`champions/<id>: no Smogon usage stats yet (auto-discovery)`).
+    `sources.json` records `popularPending` and each popular entry's `usageSource` (`config` or
+    `auto`).
+  - A stats download error (not "no stats") keeps the committed entry; without one the regulation is
+    listed in `popularFailed` (`{ id, reason }`, note "usage fetch failed (<reason>)").
+  - Common sets: an auto format needs at least 1000 battles (`MIN_AUTO_SETS_BATTLES`, `sets.ts`);
+    below it the format is skipped for the sets (previous sets of that format are kept when there are
+    any) and recorded in `setsThin` (`{ format, month, battles }`). Popular is unaffected. An auto
+    format without data (or with a fetch error) keeps its previous sets; chaos results are memoized per format and months within a run.
+
+If the stats index cannot be read (discovery error), no auto format is fetched: their committed
+sets are kept (format ids derive from the regulations' `format`, at their normal priority before the
+explicit formats), and the auto regulations keep their committed popular entry, or are listed as unchecked (`popularUnchecked`) when there is none.
+Explicit regulations and the explicit `vgc` formats are unaffected. The error is recorded as
+`usageDiscoveryError` in `sources.json` and reported as a gate note. Unchecked regulations get the
+note "usage not checked (discovery unavailable)"; `popularPending` is only for "index read, no stats
+for this format yet".
+
+To pin an auto regulation (e.g. once it is over), add `usage: { id, months }` to its `RegConfig`
+with the months to use. Regulations with an explicit `usage` are never changed by discovery.
+
 5. `regulations.ts` - legal pools per regulation, see "Regulations" below.
 6. `version.ts` - `version.json` (`ncpSha`, `ncpSyncedAt`, `showdownVersion`, `usageMonths`,
    `regulations` (source of each regulation list), `namesSnapshotDate`, `builtAt`), exposed to the app as `getDataVersionInfo()` (`src/data/version.ts`).

@@ -35,7 +35,9 @@
 Only when there is at least one new regulation:
 
 - `scripts/build-data/config.ts`: the new entry goes first in the champions `regulations`, with
-  `default: true` moved to it. No `usage`.
+  `default: true` moved to it. No `usage`: its Smogon usage is discovered automatically from the
+  format name (see `scripts/build-data/README.md`, "Usage discovery"). Until Smogon publishes stats for
+  the format it is pending, which is not an error.
 - `scripts/build-data/regulations/manual.json` (under `gens.champions`): `verified: false`, `base` =
   the previous newest regulation, `source` = the Showdown commit, the lists above, and `learnsets`
   copied from the base's manual entry when that entry has any (learnsets are not inherited through

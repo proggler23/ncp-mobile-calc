@@ -20,7 +20,8 @@ import type { ManualFile } from './regulations'
 import { loadDeTables, lookupDe, speciesDe } from './names'
 import type { DeResult, DeTables } from './names'
 import { buildPopular } from './popular'
-import { buildSets, chooseChaos } from './sets'
+import { buildSets, chooseSetsLayers } from './sets'
+import { effectiveVgc, previousMonthsOf, usesUsageStats } from './usage-discovery'
 import type { ChosenFormat } from './sets'
 import { mergeCurated, stripCurated, validateCurated } from './sets-merge'
 import type { CuratedFile } from './sets-merge'
@@ -163,23 +164,44 @@ async function buildGen(cfg: GenConfig, de: DeTables, curated: CuratedFile, manu
   // stats exist any more (format renamed/retired), keep the last committed snapshot.
   const dir = path.join(OUT, cfg.id)
   const previous = await readJsonIfExists<SetsFile>(path.join(dir, 'sets.json'))
+  const previousPopular = await readJsonIfExists<PopularFile>(path.join(dir, 'popular.json'))
+  const previousMonths = previousMonthsOf(previousPopular, previous)
   const chosen: ChosenFormat[] = []
+  // auto formats Smogon has too few battles for (MIN_AUTO_SETS_BATTLES): skipped for the sets
+  const setsThin: { format: string; month: string; battles: number }[] = []
+  // auto formats without data this run whose previous sets are kept
+  const keptIds: string[] = []
   let usage: { fallback: boolean; reason?: string } = { fallback: false }
   let generated: SetsFile = {}
-  if (cfg.vgc.length) {
+  let usageDiscoveryError: string | undefined
+  if (usesUsageStats(cfg)) {
     try {
-      for (const f of cfg.vgc) {
-        const c = await chooseChaos(f)
-        if (c) chosen.push(c)
-        else console.warn(`  [${cfg.id}] no usable stats for ${f.id}`)
-      }
-      if (!chosen.length) throw new Error('no usable usage stats for any configured format')
-      generated = buildSets(raw, chosen)
+      const eff = await effectiveVgc(cfg, undefined, previousMonths)
+      usageDiscoveryError = eff.discoveryError
+      const {
+        layers,
+        thin,
+        keptIds: kept,
+      } = await chooseSetsLayers(
+        cfg.id,
+        eff.formats,
+        eff.auto,
+        previous ? stripCurated(previous) : {},
+        undefined,
+        eff.unresolved,
+      )
+      chosen.push(...layers.filter((l): l is ChosenFormat => !('kept' in l)))
+      setsThin.push(...thin)
+      keptIds.push(...kept)
+      if (!layers.length) throw new Error('no usable usage stats for any configured format')
+      generated = buildSets(raw, layers)
     } catch (e) {
       const reason = e instanceof Error ? e.message : String(e)
       console.warn(`  [${cfg.id}] usage stats unavailable (${reason}); keeping committed sets`)
       usage = { fallback: true, reason }
       chosen.length = 0
+      setsThin.length = 0
+      keptIds.length = 0
       generated = previous ? stripCurated(previous) : {}
     }
   }
@@ -197,7 +219,10 @@ async function buildGen(cfg: GenConfig, de: DeTables, curated: CuratedFile, manu
   const popular = await buildPopular(
     raw,
     cfg.regulations ?? [],
-    await readJsonIfExists<PopularFile>(path.join(dir, 'popular.json')),
+    previousPopular,
+    undefined,
+    undefined,
+    previousMonths,
   )
 
   const regs = buildRegulations(cfg.id, cfg.regulations, raw, manual)
@@ -233,6 +258,9 @@ async function buildGen(cfg: GenConfig, de: DeTables, curated: CuratedFile, manu
     chosen,
     popular,
     usage,
+    setsThin,
+    keptFormats: formatsOf(generated).filter((f) => keptIds.includes(f.format)),
+    usageDiscoveryError: usageDiscoveryError ?? popular.discoveryError,
     months: usageMonthsOf(sets),
     formats: formatsOf(sets),
     source: raw.source,
@@ -289,13 +317,17 @@ async function main() {
           {
             entitySource: r.source,
             vgcFormats: r.chosen.length
-              ? r.chosen.map((c) => ({
-                  format: c.format,
-                  month: c.month,
-                  cutoff: c.cutoff,
-                  battles: c.battles,
-                  url: c.url,
-                }))
+              ? [
+                  ...r.chosen.map((c) => ({
+                    format: c.format,
+                    month: c.month,
+                    cutoff: c.cutoff,
+                    battles: c.battles,
+                    url: c.url,
+                  })),
+                  // formats whose previous sets were kept (no data this run): outside the window
+                  ...r.keptFormats,
+                ]
               : r.formats,
             ...(r.popular.file
               ? {
@@ -308,13 +340,21 @@ async function main() {
                         cutoff: p.cutoff,
                         battles: p.battles,
                         url: `https://www.smogon.com/stats/${p.month}/chaos/${p.format}-${p.cutoff}.json`,
+                        ...(r.popular.usageSource[id]
+                          ? { usageSource: r.popular.usageSource[id] }
+                          : {}),
                       },
                     ]),
                   ),
                 }
               : {}),
             ...(r.popular.kept.length ? { popularFallback: r.popular.kept } : {}),
+            ...(r.popular.pending.length ? { popularPending: r.popular.pending } : {}),
+            ...(r.popular.unchecked.length ? { popularUnchecked: r.popular.unchecked } : {}),
+            ...(r.popular.failed.length ? { popularFailed: r.popular.failed } : {}),
+            ...(r.setsThin.length ? { setsThin: r.setsThin } : {}),
             ...(r.usage.fallback ? { usageFallback: r.usage.reason } : {}),
+            ...(r.usageDiscoveryError ? { usageDiscoveryError: r.usageDiscoveryError } : {}),
             gaps: r.cfg.gaps,
           },
         ]),

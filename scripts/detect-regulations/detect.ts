@@ -2,7 +2,9 @@
 import type { LearnsetDelta } from '../../src/data/types'
 import type { FoundRegulation } from './parse-formats'
 
-export const toID = (s: string): string => s.toLowerCase().replace(/[^a-z0-9]+/g, '')
+import { toID } from '../shared/id'
+
+export { toID }
 
 export type Kind = 'species' | 'item'
 /** Classifier backed by the pinned pokemon-showdown dex (same mod as the build). */

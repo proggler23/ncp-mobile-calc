@@ -3,6 +3,8 @@
  * comment/string-aware scanner; the file is NEVER evaluated or imported. Anything unexpected throws
  * (fail closed).
  */
+import { toID } from '../shared/id'
+
 export interface FormatEntry {
   name: string
   mod?: string
@@ -369,7 +371,7 @@ export function parseFormats(text: string): FormatEntry[] {
   return out
 }
 
-const normalize = (s: string): string => s.toLowerCase().replace(/[^a-z0-9]+/g, '')
+const normalize = toID
 
 /**
  * Effective banlist of a format. Precedence: bans(F) = (F.banlist U bans(R) for every ruleset entry

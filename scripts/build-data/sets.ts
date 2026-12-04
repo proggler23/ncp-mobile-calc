@@ -29,10 +29,38 @@ export interface ChosenFormat {
   chaos: Chaos
 }
 
-/** Find the best (month, cutoff) for a format from its candidate months. */
-export async function chooseChaos(fmt: VgcFormat): Promise<ChosenFormat | null> {
+/**
+ * Minimum number of battles an AUTO-discovered format needs to supply common sets (its chosen
+ * chaos file is skipped for sets below it; species then fall through to the next format). The
+ * popular lists are not affected. Explicitly configured formats have no minimum.
+ */
+export const MIN_AUTO_SETS_BATTLES = 1000
+
+const memo = new Map<string, Promise<ChosenFormat | null>>()
+/** Forget memoized chooseChaos results (tests). */
+export function resetChooseChaosMemo(): void {
+  memo.clear()
+}
+
+/**
+ * Best (month, cutoff) for a format from its candidate months. Memoized per format and candidate
+ * months for the lifetime of the process (sets and popular share the downloads); failures are not.
+ */
+export function chooseChaos(fmt: VgcFormat): Promise<ChosenFormat | null> {
+  const key = `${fmt.id}:${[...fmt.months.slice(0, 4), ...(fmt.extraMonths ?? [])].join(',')}`
+  let p = memo.get(key)
+  if (!p) {
+    p = chooseChaosUncached(fmt)
+    memo.set(key, p)
+    p.catch(() => memo.delete(key))
+  }
+  return p
+}
+
+async function chooseChaosUncached(fmt: VgcFormat): Promise<ChosenFormat | null> {
   let best: ChosenFormat | null = null
-  for (const month of fmt.months.slice(0, 4)) {
+  const months = [...fmt.months.slice(0, 4), ...(fmt.extraMonths ?? [])]
+  for (const month of [...new Set(months)]) {
     for (const cutoff of CUTOFFS) {
       const url = `${STATS_BASE}/${month}/chaos/${fmt.id}-${cutoff}.json`
       const chaos = await cachedJson<Chaos>(url, `smogon/${month}/${fmt.id}-${cutoff}.json`)
@@ -52,6 +80,70 @@ export async function chooseChaos(fmt: VgcFormat): Promise<ChosenFormat | null> 
     if (best && best.battles >= 5000) break
   }
   return best
+}
+
+export interface SetsLayers {
+  /** formats in priority order: chosen chaos files, or previous sets kept for an auto format */
+  layers: (ChosenFormat | KeptFormat)[]
+  /** auto formats skipped for the sets because of too few battles (MIN_AUTO_SETS_BATTLES) */
+  thin: { format: string; month: string; battles: number }[]
+  /** auto formats without (enough) data this run (none usable / fetch error / thin / discovery failed) whose previous sets are kept */
+  keptIds: string[]
+}
+
+/**
+ * Chaos file of every format for the common sets. Explicit formats: a fetch error propagates (the
+ * caller keeps the whole committed gen). Auto formats: an error only affects that format; a chosen
+ * file below MIN_AUTO_SETS_BATTLES is skipped; a format without data keeps the sets of `previous`
+ * (generated sets of the last build) that came from it; so does a thin one. `unresolved` auto
+ * formats (discovery failed, no months known) are not fetched, only kept when previous sets exist.
+ */
+export async function chooseSetsLayers(
+  genId: string,
+  formats: readonly VgcFormat[],
+  auto: ReadonlySet<string>,
+  previous: SetsFile,
+  choose: (f: VgcFormat) => Promise<ChosenFormat | null> = chooseChaos,
+  unresolved: ReadonlySet<string> = new Set(),
+): Promise<SetsLayers> {
+  const out: SetsLayers = { layers: [], thin: [], keptIds: [] }
+  const keepPrevious = (id: string): boolean => {
+    if (!Object.values(previous).some((l) => l[0]?.format === id)) return false
+    out.keptIds.push(id)
+    out.layers.push({ kept: true, format: id, sets: previous })
+    return true
+  }
+  for (const f of formats) {
+    const isAuto = auto.has(f.id)
+    if (isAuto && unresolved.has(f.id)) {
+      if (keepPrevious(f.id))
+        console.warn(`  [${genId}] ${f.id}: usage discovery unavailable; previous sets kept`)
+      continue
+    }
+    let c: ChosenFormat | null = null
+    let failure: string | undefined
+    try {
+      c = await choose(f)
+    } catch (e) {
+      // one auto format failing (e.g. a transient 5xx) must not discard the whole gen's usage
+      if (!isAuto) throw e
+      failure = e instanceof Error ? e.message : String(e)
+    }
+    if (c && isAuto && c.battles < MIN_AUTO_SETS_BATTLES) {
+      const kept = keepPrevious(f.id)
+      console.warn(
+        `  [${genId}] ${f.id} ${c.month}: ${c.battles} battles < ${MIN_AUTO_SETS_BATTLES}; ${kept ? 'previous sets kept' : 'not used for sets'}`,
+      )
+      out.thin.push({ format: c.format, month: c.month, battles: c.battles })
+    } else if (c) out.layers.push(c)
+    else {
+      console.warn(
+        `  [${genId}] ${failure ? `usage fetch failed for ${f.id} (${failure})` : `no usable stats for ${f.id}`}`,
+      )
+      if (isAuto) keepPrevious(f.id)
+    }
+  }
+  return out
 }
 
 function top(map: Record<string, number> | undefined, n: number): [string, number][] {
@@ -74,9 +166,21 @@ function parseSpread(key: string): { nature: string; evs: EvSpread } | null {
 
 const round1 = (n: number) => Math.round(n * 10) / 10
 
-export function buildSets(raw: RawGen, formats: ChosenFormat[]): SetsFile {
+/** A format whose data could not be refreshed: its sets of the previous build are kept as they are. */
+export interface KeptFormat {
+  kept: true
+  format: string
+  sets: SetsFile
+}
+
+export function buildSets(raw: RawGen, formats: (ChosenFormat | KeptFormat)[]): SetsFile {
   const out: SetsFile = {}
   for (const f of formats) {
+    if ('kept' in f) {
+      for (const [sid, list] of Object.entries(f.sets))
+        if (!out[sid] && list[0]?.format === f.format) out[sid] = list
+      continue
+    }
     for (const [name, sp] of Object.entries(f.chaos.data)) {
       const sid = raw.resolve.species(name)
       if (!sid || out[sid]) continue // earlier (higher priority) format wins per species
@@ -129,5 +233,6 @@ export function buildSets(raw: RawGen, formats: ChosenFormat[]): SetsFile {
 
 export async function listStatsMonths(): Promise<string[]> {
   const html = await cachedText(`${STATS_BASE}/`, 'smogon/index.html', 12 * 3600_000)
-  return [...(html ?? '').matchAll(/href="(20\d\d-\d\d)\/"/g)].map((m) => m[1]!)
+  const months = [...(html ?? '').matchAll(/href="(20\d\d-\d\d)\/"/g)].map((m) => m[1]!)
+  return [...new Set(months)].sort().reverse()
 }

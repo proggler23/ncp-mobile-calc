@@ -18,6 +18,11 @@ export interface VgcFormat {
   id: string
   /** Candidate months (YYYY-MM), tried in order; peak/healthy months for finished formats */
   months: string[]
+  /**
+   * Extra months tried after the first four `months` (auto-discovered formats: the months of the
+   * previously committed data, so it stays reachable after it left the discovery window).
+   */
+  extraMonths?: string[]
 }
 
 /**
@@ -32,8 +37,10 @@ export interface RegConfig {
   format?: string
   default?: boolean
   /**
-   * Smogon usage stats behind the "popular" lists of this regulation (popular.json); absent when
-   * Smogon has no stats for it. Months are candidates tried in order (newest first).
+   * Smogon usage stats behind the "popular" lists of this regulation (popular.json). Months are
+   * candidates tried in order (newest first). Absent = discovered automatically from `format`
+   * (Smogon id derived from the format name, months from the smogon.com/stats index); a
+   * regulation without stats yet then simply has no popular entry. Set explicitly to pin months.
    */
   usage?: VgcFormat
 }

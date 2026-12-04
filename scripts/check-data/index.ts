@@ -33,6 +33,7 @@ import { countsOf, popularCountsOf, regulationCountsOf, validateGen, VersionSche
 import { GENS } from '../build-data/config'
 import { shareIdChanges, shareIdErrors } from './share-ids'
 import type { Files, RegulationCounts } from './schema'
+import { isAuto } from '../build-data/usage-discovery'
 
 const ROOT = path.resolve(import.meta.dirname, '../..')
 const GENERATED = 'src/data/generated'
@@ -93,6 +94,20 @@ function main() {
   const curPop: Record<string, number> = {}
   const schemaErrors: string[] = []
   const gens = genDirs()
+  // regulations whose usage could not be checked because discovery failed (sources.json)
+  interface GenSources {
+    popularUnchecked?: string[]
+    popularFailed?: { id: string; reason: string }[]
+  }
+  const sourcesOf = (gen: string): GenSources => {
+    try {
+      const info = readJson(`${GENERATED}/sources.json`) as { gens?: Record<string, GenSources> }
+      return info.gens?.[gen] ?? {}
+    } catch {
+      return {}
+    }
+  }
+  const unchecked = (gen: string): string[] => sourcesOf(gen).popularUnchecked ?? []
   for (const gen of gens) {
     const regFile = `${GENERATED}/${gen}/regulations.json`
     const popFile = `${GENERATED}/${gen}/popular.json`
@@ -109,6 +124,18 @@ function main() {
     for (const w of GENS.find((g) => g.id === gen)?.regulations ?? [])
       if (w.usage && !(`${gen}/${w.id}` in curPop))
         schemaErrors.push(`${gen}/popular.json: regulation "${w.id}" (config.ts usage) is missing`)
+    // auto-discovered usage (no explicit `usage`) with no Smogon stats yet: informational only
+    for (const w of GENS.find((g) => g.id === gen)?.regulations ?? [])
+      if (isAuto(w) && !(`${gen}/${w.id}` in curPop)) {
+        const failed = sourcesOf(gen).popularFailed?.find((f) => f.id === w.id)
+        notes.push(
+          unchecked(gen).includes(w.id)
+            ? `${gen}/${w.id}: usage not checked (discovery unavailable)`
+            : failed
+              ? `${gen}/${w.id}: usage fetch failed (${failed.reason})`
+              : `${gen}/${w.id}: no Smogon usage stats yet (auto-discovery)`,
+        )
+      }
     // config.ts lists regulations for this gen -> the file must exist with exactly those ids
     const wanted = GENS.find((g) => g.id === gen)?.regulations?.map((r) => r.id) ?? []
     const have = regulationCountsOf(files.regulations)
@@ -263,11 +290,27 @@ function main() {
   }
   try {
     const info = readJson(`${GENERATED}/sources.json`) as {
-      gens?: Record<string, { usageFallback?: string }>
+      gens?: Record<
+        string,
+        {
+          usageFallback?: string
+          usageDiscoveryError?: string
+          setsThin?: { format: string; month: string; battles: number }[]
+        }
+      >
     }
-    for (const [gen, g] of Object.entries(info.gens ?? {}))
+    for (const [gen, g] of Object.entries(info.gens ?? {})) {
       if (g.usageFallback)
         notes.push(`Usage stats unavailable for ${gen}; kept committed sets (${g.usageFallback}).`)
+      for (const t of g.setsThin ?? [])
+        notes.push(
+          `${gen}/${t.format}: only ${t.battles} battles in ${t.month}; not used for common sets (auto-discovery minimum)`,
+        )
+      if (g.usageDiscoveryError)
+        notes.push(
+          `Usage discovery unavailable for ${gen}; auto formats skipped (${g.usageDiscoveryError}).`,
+        )
+    }
   } catch {
     /* ignore */
   }
