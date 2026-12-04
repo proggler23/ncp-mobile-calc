@@ -55,7 +55,7 @@ cannot be calculated.
 | champions | species | 1255 | 375 | 875 | 1 | 4 | 392 | 388 | 4 |
 | champions | moves | 929 | 510 | 379 | 0 | 40 | 511 | 510 | 1 |
 | champions | items | 365 | 178 | 181 | 0 | 6 | 178 | 178 | 0 |
-| champions | abilities | 313 | 231 | 81 | 1 | 0 | 234 | 234 | 0 |
+| champions | abilities | 314 | 231 | 81 | 2 | 0 | 234 | 234 | 0 |
 
 ## rby (engine gen 1)
 
@@ -459,7 +459,7 @@ Showdown-only (0): -
 
 ### abilities
 
-NCP-only, default dex (1): Aura Guard
+NCP-only, default dex (2): Aura Guard, Special Order
 
 NCP-only, National Dex only (0): -
 

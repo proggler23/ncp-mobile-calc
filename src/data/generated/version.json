@@ -1,6 +1,6 @@
 {
-  "ncpSha": "32a5ca2de59f8e104b06e96d122f89d35f6f76be",
-  "ncpSyncedAt": "2026-11-30T18:38:24Z",
+  "ncpSha": "b3ddb4a2dcced9bcc8ca97cdb7d80da24ea62e91",
+  "ncpSyncedAt": "2026-12-04T16:07:16Z",
   "showdownVersion": "0.11.11",
   "usageMonths": {
     "adv": [],
@@ -88,7 +88,7 @@
     "champions": {
       "regmc": {
         "format": "gen9championsvgc2026regmc",
-        "month": "2026-10",
+        "month": "2026-11",
         "cutoff": 1760
       },
       "regmb": {
@@ -126,5 +126,5 @@
     }
   },
   "namesSnapshotDate": "2026-11-12",
-  "builtAt": "2026-12-04T00:50:39.027Z"
+  "builtAt": "2026-12-04T16:10:07.270Z"
 }
