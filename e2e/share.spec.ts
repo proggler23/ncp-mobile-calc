@@ -1,5 +1,6 @@
 import { type Page } from '@playwright/test'
 import { test, expect } from './fixtures'
+import { defaultRegulation, regulationLabel } from './regulations'
 
 async function pick(page: Page, button: RegExp, query: string, name: RegExp) {
   await page.getByRole('button', { name: button }).click({ timeout: 30_000 })
@@ -73,7 +74,9 @@ test('long-press a result row, copy the link, open it elsewhere, then undo', asy
   const text = await page.evaluate(() => navigator.clipboard.readText())
   expect(text.split('\n')).toHaveLength(3)
   expect(text).toMatch(/Garchomp .* vs\. .*Incineroar/)
-  expect(text.split('\n')[1]).toMatch(/^Reg M-C · Doubles/)
+  expect(text.split('\n')[1]).toMatch(
+    new RegExp(`^${regulationLabel('champions', defaultRegulation('champions').id)} · Doubles`),
+  )
 
   await hold(page, shared.locator('.result__btn'))
   await page

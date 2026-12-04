@@ -1,5 +1,10 @@
 import { type Page } from '@playwright/test'
 import { test, expect } from './fixtures'
+import { popularRegulationIds, regulationLabel } from './regulations'
+
+/** A regulation with Smogon popular data (the default may not have any). */
+const POP = popularRegulationIds('champions')[0]!
+const POP_LABEL = regulationLabel('champions', POP)
 
 async function nothingOverflows(page: Page) {
   const m = await page.evaluate(() => {
@@ -20,7 +25,7 @@ async function nothingOverflows(page: Page) {
   expect(m.scroll).toBeLessThanOrEqual(m.inner)
 }
 
-test('Incineroar move picker in Reg M-C: popular section first, Fake Out on top, no overflow at 360px', async ({
+test(`Incineroar move picker in ${POP_LABEL}: popular section first, Fake Out on top, no overflow at 360px`, async ({
   page,
 }) => {
   await page.goto('/')
@@ -28,7 +33,9 @@ test('Incineroar move picker in Reg M-C: popular section first, Fake Out on top,
     timeout: 30_000,
   })
   await page.setViewportSize({ width: 360, height: 740 })
-  await expect(page.getByLabel('Generation and regulation')).toHaveValue('champions:regmc')
+  // the default may have no popular data: pick a regulation that has some
+  await page.getByLabel('Generation and regulation').selectOption(`champions:${POP}`)
+  await expect(page.getByLabel('Generation and regulation')).toHaveValue(`champions:${POP}`)
   await page.getByRole('button', { name: /Choose opponent/ }).click()
   await page.getByRole('searchbox').fill('Incineroar')
   await page
@@ -39,10 +46,13 @@ test('Incineroar move picker in Reg M-C: popular section first, Fake Out on top,
   const editor = page.getByRole('dialog')
   await editor.getByRole('button', { name: /^Move 1/ }).click()
   const picker = page.getByRole('dialog', { name: 'Move 1' })
-  await expect(picker.getByRole('heading', { name: 'Popular in Reg M-C' })).toBeVisible()
+  await expect(picker.getByRole('heading', { name: `Popular in ${POP_LABEL}` })).toBeVisible()
   await expect(picker.getByRole('heading', { name: 'All legal moves' })).toBeVisible()
   await expect(picker.getByText(/^Usage: Smogon \(Showdown, 1760\+\), \w{3} 20\d\d$/)).toBeVisible()
-  const first = picker.getByRole('list', { name: 'Popular in Reg M-C' }).getByRole('button').first()
+  const first = picker
+    .getByRole('list', { name: `Popular in ${POP_LABEL}` })
+    .getByRole('button')
+    .first()
   await expect(first).toContainText('Fake Out')
   await expect(first).toContainText(/\d+\.\d %/)
   await nothingOverflows(page)
@@ -54,7 +64,7 @@ test('Incineroar move picker in Reg M-C: popular section first, Fake Out on top,
   await expect(
     page
       .getByRole('dialog', { name: 'Nature' })
-      .getByRole('heading', { name: 'Popular in Reg M-C' }),
+      .getByRole('heading', { name: `Popular in ${POP_LABEL}` }),
   ).toBeVisible()
   await nothingOverflows(page)
 })

@@ -1,6 +1,9 @@
 import { type Locator, type Page } from '@playwright/test'
 import { test, expect } from './fixtures'
 import { CHAMPIONS_PASTE } from '../src/test-fixtures'
+import { defaultRegulation } from './regulations'
+
+const DEFAULT_REG = `champions:${defaultRegulation('champions').id}`
 
 const shot = (page: Page, name: string) => page.screenshot({ path: `e2e/screenshots/${name}.png` })
 const slug = (s: string) => s.replace(/\s+/g, '-')
@@ -325,7 +328,7 @@ test('combined gen/regulation select sets both, keeps one regulation per generat
   await page.setViewportSize({ width: 360, height: 740 })
   await page.goto('/')
   const sel = genSelect(page)
-  await expect(sel).toHaveValue('champions:regmc', { timeout: 30_000 })
+  await expect(sel).toHaveValue(DEFAULT_REG, { timeout: 30_000 })
   await expect(page.getByLabel('Regulation', { exact: true })).toHaveCount(0)
   // one top bar row: select, format switch and menu share the height of the bar
   const bar = (await page.locator('header.topbar').boundingBox())!
@@ -344,7 +347,7 @@ test('combined gen/regulation select sets both, keeps one regulation per generat
   await sel.selectOption('champions:regmb')
   await expect(sel).toHaveValue('champions:regmb') // its own regulation, not the default
 
-  await selectedTextFits(page, ['champions:none', 'champions:regmc'])
+  await selectedTextFits(page, ['champions:none', DEFAULT_REG])
   await noOverflow(page)
   await shot(page, 'layout-topbar-360')
 })
@@ -373,7 +376,7 @@ test('the ⚠ icon names the regulation; a tap shows the full text', async ({ pa
   await page.setViewportSize({ width: 360, height: 740 })
   await page.goto('/')
   const sel = genSelect(page)
-  await expect(sel).toHaveValue('champions:regmc', { timeout: 30_000 })
+  await expect(sel).toHaveValue(DEFAULT_REG, { timeout: 30_000 })
   await sel.selectOption('champions:none')
   await page.getByRole('button', { name: /Choose my Pokémon/ }).click()
   await page.getByRole('searchbox').fill('Koraidon')
@@ -494,12 +497,12 @@ test.describe('German', () => {
   test('top bar: select text fits at 360px, handle and summary are German', async ({ page }) => {
     await page.setViewportSize({ width: 360, height: 740 })
     await page.goto('/')
-    await expect(genSelect(page, 'Generation und Regelwerk')).toHaveValue('champions:regmc', {
+    await expect(genSelect(page, 'Generation und Regelwerk')).toHaveValue(DEFAULT_REG, {
       timeout: 30_000,
     })
     await selectedTextFits(
       page,
-      ['champions:none', 'sv:none', 'champions:regmc'],
+      ['champions:none', 'sv:none', DEFAULT_REG],
       'Generation und Regelwerk',
     )
     await noOverflow(page)

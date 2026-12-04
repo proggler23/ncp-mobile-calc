@@ -213,9 +213,9 @@ describe('committed manual.json / regulations.json', () => {
     expect(mc).toMatchObject({ base: 'regmb', verified: true })
     expect(mc!.source).toContain('965a535')
     const f = committed('champions')
-    const [c, b, a] = f.regulations
-    expect([c!.id, b!.id, a!.id]).toEqual(['regmc', 'regmb', 'regma'])
-    expect(c).toMatchObject({ source: 'manual', default: true })
+    const c = f.regulations.find((r) => r.id === 'regmc')!
+    const b = f.regulations.find((r) => r.id === 'regmb')!
+    expect(c).toMatchObject({ source: 'manual' })
     expect(b).toMatchObject({ source: 'showdown' })
     const bs = new Set(b!.species)
     expect(b!.species.every((s) => c!.species.includes(s))).toBe(true) // nothing removed
@@ -232,6 +232,26 @@ describe('committed manual.json / regulations.json', () => {
       expect(f.regulations.find((r) => r.default)!.id).toBe(
         g.regulations!.find((r) => r.default)!.id,
       )
+    }
+  })
+  it('each generation has exactly one default, and it is the first regulation (shown first)', () => {
+    for (const g of GENS.filter((x) => x.regulations?.length)) {
+      const regs = committed(g.id).regulations
+      expect(
+        regs.filter((r) => r.default),
+        g.id,
+      ).toHaveLength(1)
+      expect(regs[0]!.default, g.id).toBe(true)
+    }
+  })
+  it('every manual.json entry names a regulation of its generation and an existing base', async () => {
+    const manual = await loadManual()
+    for (const [gen, entries] of Object.entries(manual.gens)) {
+      const ids = new Set(committed(gen).regulations.map((r) => r.id))
+      for (const [id, e] of Object.entries(entries).filter(([k]) => !k.startsWith('_'))) {
+        expect(ids.has(id), `${gen}/${id}`).toBe(true)
+        if (e.base) expect(ids.has(e.base), `${gen}/${id} base`).toBe(true)
+      }
     }
   })
   it('the committed build is reproducible from Showdown + manual.json', async () => {

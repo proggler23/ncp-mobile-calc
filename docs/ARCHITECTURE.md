@@ -1,7 +1,7 @@
 # Architecture
 
 A short map of how the app is put together. Module-level details live in the READMEs of each
-folder (`src/engine`, `src/bridge`, `src/data`, `scripts/build-data`); data refresh and deploy are in
+folder (`src/engine`, `src/bridge`, `src/data`, `scripts/build-data`, `scripts/detect-regulations`); data refresh and deploy are in
 [MAINTENANCE.md](MAINTENANCE.md).
 
 ## Data flow of a calculation
@@ -67,7 +67,7 @@ Key points:
 
 ## Regulations
 
-- Data: `src/data/generated/<gen>/regulations.json` (champions: Reg M-C default, M-B, M-A; sv: Reg I
+- Data: `src/data/generated/<gen>/regulations.json` (champions: Reg M-D default, M-C, M-B, M-A; sv: Reg I
   default, G, D, C), loaded with the gen's dex (`GenData.regulations`). The synthetic "No filter"
   (`none`) is available for every gen and means the previous behaviour (everything the engine knows).
 - `src/bridge/regulations.ts` (legal pool sets, defaults, `buildProblems`) and `catalog.ts`
@@ -81,6 +81,10 @@ Key points:
 - UI: the regulation select sits in the top bar. At 360px the gen select, the 1v1/2v2 switch and the
   menu already fill the row (16px text, 44px targets), so below 560px it gets its own full-width row
   under them; from 560px it sits next to the gen select. Only gens with regulations show it.
+- Maintenance: a weekly workflow (`.github/workflows/regulation-watch.yml`) runs
+  `scripts/detect-regulations` against Showdown's `config/formats.ts`. A newly opened Champions
+  regulation becomes an unverified manual entry in a draft PR for human review (see
+  [MAINTENANCE.md](MAINTENANCE.md), "New Champions regulations").
 
 ## Sharing calcs
 

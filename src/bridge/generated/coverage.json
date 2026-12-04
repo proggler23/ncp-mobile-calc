@@ -1214,9 +1214,7 @@
   "items": {
    "ncpOnly": [
     "Darkranite",
-    "Heatranite",
     "Magearnite",
-    "Tatsugirinite",
     "Zeraorite",
     "Zygardite"
    ],
@@ -1677,11 +1675,9 @@
   "items": {
    "ncpOnly": [
     "Darkranite",
-    "Heatranite",
     "Luck Incense",
     "Magearnite",
     "Pure Incense",
-    "Tatsugirinite",
     "Zeraorite",
     "Zygardite"
    ],

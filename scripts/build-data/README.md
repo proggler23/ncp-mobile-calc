@@ -51,7 +51,8 @@ Showdown `format`, one `default`). `regulations.ts` turns each into `regulations
   as the rules say. `moves` is written only when the regulation allows fewer moves than the dex lists.
 - **manual**: `regulations/manual.json` adds a regulation the pinned Showdown does not know or
   overrides one. Schema (see `ManualRegulation` in `regulations.ts`): `base` (another regulation of
-  the gen), `species` / `items` / `moves` (full replacement) or `addSpecies` / `removeSpecies` / ...,
+  the gen; its species / items / moves are the starting point, its learnsets are not inherited),
+  `species` / `items` / `moves` (full replacement) or `addSpecies` / `removeSpecies` / ...,
   `learnsets: {add, remove}` (species id -> move ids, relative to the dex learnsets), `verified`
   (false = no authoritative source found; shown in the app and as a gate note) and `source`.
   Everything a manual regulation adds is also added to the gen's dex (`Extras` in `dex-sources.ts`),
@@ -62,12 +63,22 @@ Ability legality is species-own (the dex record); there is no per-regulation abi
 `check:data` validates the schema (ids exist in the dex, exactly one default, manual entries carry
 `verified`) and compares the legal pool sizes per regulation with `HEAD` (same thresholds as the dex).
 
-Reg M-C (Champions) is manual: pokemon-showdown 0.11.11 (the newest on npm) only has Reg M-A/M-B.
-`manual.json` is derived from the `champions` (Reg M-C) vs `championsregmb` data mods on Showdown's
-`master` (commit 965a535) and cross-checked against dexdb.io's Reg M-C lists. When a Showdown release
-contains the M-C format: bump the pin, drop the `regmc` entry from `manual.json`, give `regmb` /
-`regmc` their formats in `config.ts` (the `champions` mod becomes M-C, `championsregmb` M-B), run
-`npm run build:data -- --all` and review the diff.
+Reg M-C and Reg M-D (Champions) are manual: pokemon-showdown 0.11.11 (the newest on npm) only has
+Reg M-A/M-B. `manual.json` is derived from the `champions` (Reg M-C) vs `championsregmb` data mods on
+Showdown's `master` (commit 965a535) and cross-checked against dexdb.io's Reg M-C lists. When a
+Showdown release contains the M-C format: bump the pin, drop the `regmc` entry from `manual.json`,
+give `regmb` / `regmc` their formats in `config.ts` (the `champions` mod becomes M-C, `championsregmb`
+M-B), run `npm run build:data -- --all` and review the diff.
+
+Reg M-D (`regmd`) is manual with `base: "regmc"`: the M-C lists plus its own `addSpecies` / `addItems`,
+and its own learnset changes. Learnsets are not inherited through `base`, so every manual entry
+restates the learnset changes of its base (`regmd` repeats `regmc`'s `learnsets`).
+
+New Champions regulations are normally proposed by the weekly regulation watch
+(`.github/workflows/regulation-watch.yml`), which runs `scripts/detect-regulations`
+(`npm run detect:regulations`). The detector writes `verified: false` manual entries and copies the
+base's learnsets; see `scripts/detect-regulations/README.md` and docs/MAINTENANCE.md ("New Champions
+regulations") for the review steps.
 
 Downloads (untrusted, only parsed as data) go to the gitignored `.cache/build-data/downloads`;
 a detailed report (missing German names, sizes) goes to `.cache/build-data/report.json`.

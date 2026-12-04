@@ -50,12 +50,12 @@ cannot be calculated.
 | sv | abilities | 306 | 306 | 0 | 0 | 0 | 310 | 310 | 0 |
 | za | species | 501 | 499 | 1 | 1 | 0 | 513 | 512 | 1 |
 | za | moves | 340 | 312 | 27 | 1 | 0 | 312 | 312 | 0 |
-| za | items | 170 | 70 | 94 | 6 | 0 | 249 | 70 | 179 |
+| za | items | 170 | 70 | 96 | 4 | 0 | 249 | 70 | 179 |
 | za | abilities | 0 | 0 | 0 | 0 | 0 | 203 | 0 | 203 |
-| champions | species | 1255 | 352 | 898 | 1 | 4 | 368 | 364 | 4 |
+| champions | species | 1255 | 375 | 875 | 1 | 4 | 392 | 388 | 4 |
 | champions | moves | 929 | 510 | 379 | 0 | 40 | 511 | 510 | 1 |
-| champions | items | 365 | 166 | 191 | 0 | 8 | 166 | 166 | 0 |
-| champions | abilities | 313 | 221 | 91 | 1 | 0 | 224 | 224 | 0 |
+| champions | items | 365 | 178 | 181 | 0 | 6 | 178 | 178 | 0 |
+| champions | abilities | 313 | 231 | 81 | 1 | 0 | 234 | 234 | 0 |
 
 ## rby (engine gen 1)
 
@@ -417,7 +417,7 @@ Showdown-only (0): -
 
 ### items
 
-NCP-only, default dex (6): Heatranite, Darkranite, Zygardite, Zeraorite, Magearnite, Tatsugirinite
+NCP-only, default dex (4): Darkranite, Zygardite, Zeraorite, Magearnite
 
 NCP-only, National Dex only (0): -
 
@@ -453,7 +453,7 @@ Showdown-only (1): Spit Up
 
 NCP-only, default dex (0): -
 
-NCP-only, National Dex only (8): Luck Incense, Pure Incense, Zygardite, Heatranite, Darkranite, Zeraorite, Magearnite, Tatsugirinite
+NCP-only, National Dex only (6): Luck Incense, Pure Incense, Zygardite, Darkranite, Zeraorite, Magearnite
 
 Showdown-only (0): -
 

@@ -2,6 +2,7 @@
 import { readFileSync } from 'node:fs'
 import path from 'node:path'
 import { describe, expect, it } from 'vitest'
+import { GENS } from '../build-data/config'
 import { countsOf, popularCountsOf, validateGen, VersionSchema } from './schema'
 
 const G = path.resolve(import.meta.dirname, '../../src/data/generated')
@@ -114,7 +115,12 @@ describe('generated data schema', () => {
     })
     it('counts species per regulation', () => {
       const c = popularCountsOf(loadPop('champions'))
-      expect(Object.keys(c).sort()).toEqual(['regma', 'regmb', 'regmc'])
+      // the regulations the config gives Smogon usage (not a fixed list: new ones are added over time)
+      const withUsage = GENS.find((g) => g.id === 'champions')!
+        .regulations!.filter((r) => r.usage)
+        .map((r) => r.id)
+      expect(withUsage.length).toBeGreaterThan(0)
+      expect(Object.keys(c).sort()).toEqual([...withUsage].sort())
       expect(c.regmc).toBeGreaterThan(150)
       expect(popularCountsOf(undefined)).toEqual({})
     })

@@ -46,6 +46,11 @@
   },
   "regulations": {
     "champions": {
+      "regmd": {
+        "source": "manual",
+        "showdownFormat": "[Gen 9 Champions] VGC 2026 Reg M-D",
+        "verified": true
+      },
       "regmc": {
         "source": "manual",
         "showdownFormat": "[Gen 9 Champions] VGC 2026 Reg M-C",
@@ -121,5 +126,5 @@
     }
   },
   "namesSnapshotDate": "2026-11-12",
-  "builtAt": "2026-11-30T18:40:20.596Z"
+  "builtAt": "2026-12-04T00:50:39.027Z"
 }

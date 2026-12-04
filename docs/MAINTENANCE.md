@@ -126,11 +126,82 @@ everything the engine knows). Regulations are listed in `scripts/build-data/conf
 (`GenConfig.regulations`, one `default`), derived from the pinned Showdown formats or kept by hand in
 `scripts/build-data/regulations/manual.json` (schema and procedure: `scripts/build-data/README.md`).
 
-- **New Champions regulation (e.g. M-D)**: add it to `config.ts` (first = newest, mark `default`), add
-  a `manual.json` entry (`base` = the previous regulation + `addSpecies` / `addItems` / `addMoves` /
-  `learnsets` / `removeSpecies` ...; `verified: true` only with an authoritative source, put the
-  source in `source`), then `npm run build:data` and `npm run build:bridge`. When Showdown ships the
-  format, move the regulation to `format` and delete the manual entry.
+### New Champions regulations
+
+**Primary: review the draft PR from the regulation watch.** `.github/workflows/regulation-watch.yml`
+runs on Mondays at 08:00 UTC (after the 06:00 data refresh) and can be started by hand (Actions ->
+_Regulation watch (Champions)_ -> Run workflow; the optional `ref` input is a full 40-character
+Showdown commit SHA, default: Showdown master HEAD). It reads Showdown's `config/formats.ts` as text
+(never executed) and looks for `[Gen 9 Champions] VGC YYYY Reg X-Y` formats that sort after the
+current newest regulation. If it finds one, `scripts/detect-regulations` adds it as an **unverified**
+manual regulation, the data is rebuilt offline (no usage refresh), the gates run, and a **draft PR**
+is opened on `auto-update/regulation-<ids>`. The PR body lists the added and removed species and
+items, the detector warnings, the gate summary and the checklist below.
+
+Outcomes: no new regulation -> nothing happens; gate pass or anomaly -> draft PR; gate fail or a
+detector error -> the run fails and no PR is opened. Nothing is pushed to the default branch and
+nothing is auto-merged; a person merges the PR.
+
+Review checklist (the PR body repeats it):
+
+1. Read the detector warnings: ruleset entries it does not understand, older regulations it ignored,
+   implausibly many lifted bans.
+2. Compare the species and item lists with the official announcement (pokemon.com news). Showdown is
+   not an authoritative source; correct `manual.json` where they differ.
+3. Set `verified: true` in `manual.json` once confirmed, and add the announcement to `source` (until
+   then `source` names the Showdown commit).
+4. When Smogon stats exist for the new format, add `usage: { id, months }` to its entry in `config.ts`
+   (months newest first), then run `npm run build:data -- --refresh`. Until then the app shows no
+   "Popular" section for the regulation.
+5. Check the rest of the diff: the new default in `config.ts`, the entry in `genRegulations.ts`, the
+   `manual.json` entry (`base`, deltas, restated learnsets), the regenerated `regulations.json`,
+   `version.json`, the bridge and share-id files. The usage-derived files (`sets.json`, `popular.json`,
+   `sources.json`) must not change; the workflow refuses the PR if they do.
+6. Tests: the default and the order come from the data (`src/test/regulations.ts`,
+   `e2e/regulations.ts`), so only regulation-specific assertions need edits.
+7. Do not push commits to the watch's branch. Every run rebuilds it from the default branch and
+   force-pushes it, which discards them. For manual changes, push a new branch, open a PR from it and
+   close the draft (the watch recreates the draft weekly until the regulation is on the default branch).
+
+Requirements and CI: the repository setting _Settings -> Actions -> General -> Allow GitHub Actions to
+create and approve pull requests_, or the `AUTO_UPDATE_TOKEN` secret (see "Branch protection and
+tokens"). A PR opened with the default `GITHUB_TOKEN` does not start CI; re-run CI from the PR or use
+the token.
+
+**Fallback: manual procedure.** Run the detector locally, then the usual build and gates:
+
+```sh
+npm run detect:regulations -- --dry-run   # report only (writes nothing)
+npm run detect:regulations                # writes config.ts, manual.json, src/state/genRegulations.ts
+npm run build:data
+npm run build:bridge
+npm run build:share-ids
+npm run check:data -- --full
+```
+
+The detector's flags, report and exit codes are in `scripts/detect-regulations/README.md`. If it
+cannot handle a format, edit by hand:
+
+- `config.ts`: add the entry first in the champions `regulations` (`id`, `label`, `format`), move
+  `default: true` to it.
+- `manual.json`: an entry under `gens.champions` keyed by the regulation id, with `base` = the
+  previous newest regulation, `addSpecies` / `addItems` / `addMoves` / `removeSpecies` /
+  `removeItems`, `learnsets` (restate the base's changes: they are not inherited through `base`),
+  `verified` and `source`.
+- `src/state/genRegulations.ts`: add the same id and labels to the champions list.
+
+`verified: true` only with an authoritative source. When Showdown ships the format, move the
+regulation to `format` and delete the manual entry.
+
+Example: **Reg M-D** (`regmd`, live from 2 Dec 2026) is the current default. It is a manual entry with
+`base: "regmc"` that lifts 24 species and 4 Mega Stones (the official announcement's "24 newly added
+Pokémon alongside four Mega Evolutions"). Its 8 item unbans (Adrenaline Orb, Assault Vest, Choice Band,
+Choice Specs, Flame Orb, Mirror Herb, Toxic Orb, Weakness Policy) follow Showdown master and are not in
+the official announcement; the entry's `note` says so even though `verified` is `true`. It has no
+`usage` yet (first Smogon stats expected around early January 2027), so it has no "Popular" section.
+
+### Other notes
+
 - **Active vs frozen**: `champions` is active, so the weekly refresh rebuilds its regulations; `sv` is
   frozen (rebuilt with `--gen sv` / `--all`).
 - The state of the lists is visible in-app (menu -> data sources: active regulation and whether its

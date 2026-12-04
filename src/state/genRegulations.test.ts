@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { GEN_DATA_IDS } from '../bridge/gens'
+import { regulationIds, regulationLabel } from '../test/regulations'
 import {
   GEN_REGULATIONS,
   genSelectGroups,
@@ -31,16 +32,17 @@ describe('gen/regulation select options', () => {
   it('groups regulations per generation with compact, localized labels', () => {
     const en = genSelectGroups('en')
     const champions = en.find((g) => g.label === 'Champions')!
+    const ids = regulationIds('champions')
+    expect(ids.length).toBeGreaterThan(1)
+    // compact labels: "Reg M-C" -> "M-C"
     expect(champions.options.map((o) => o.text)).toEqual([
-      'Champions · M-C',
-      'Champions · M-B',
-      'Champions · M-A',
+      ...ids.map(
+        (id) => `Champions · ${regulationLabel('champions', id).replace(/^Reg\.?\s+/, '')}`,
+      ),
       'Champions · No filter',
     ])
     expect(champions.options.map((o) => o.value)).toEqual([
-      'champions:regmc',
-      'champions:regmb',
-      'champions:regma',
+      ...ids.map((id) => `champions:${id}`),
       'champions:none',
     ])
     expect(

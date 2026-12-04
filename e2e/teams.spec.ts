@@ -1,6 +1,9 @@
 import { type Page } from '@playwright/test'
 import { test, expect } from './fixtures'
 import { CHAMPIONS_PASTE } from '../src/test-fixtures'
+import { defaultRegulation } from './regulations'
+
+const DEFAULT_REG = `champions:${defaultRegulation('champions').id}`
 
 const shot = (page: Page, name: string, project: string) =>
   page.screenshot({ path: `e2e/screenshots/${project.replace(/\s+/g, '-')}-${name}.png` })
@@ -191,7 +194,7 @@ test('a generation that was never downloaded reports it when offline', async ({
   await page.getByLabel('Generation and regulation').selectOption('swsh')
   await expect(page.getByRole('alert').filter({ hasText: /not downloaded yet/ })).toBeVisible()
   // still on the working generation
-  await expect(page.getByLabel('Generation and regulation')).toHaveValue('champions:regmc')
+  await expect(page.getByLabel('Generation and regulation')).toHaveValue(DEFAULT_REG)
   await context.setOffline(false)
   await page.getByLabel('Generation and regulation').selectOption('swsh')
   await expect(page.getByLabel('Generation and regulation')).toHaveValue('swsh')

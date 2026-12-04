@@ -19,6 +19,7 @@ import {
   store,
   updateSet,
 } from './app'
+import { defaultRegulation } from '../test/regulations'
 import { blankSet } from './sets'
 import {
   buildSharePayload,
@@ -216,7 +217,9 @@ describe('share message', () => {
     expect(line1).toBe(moveLine(row))
     expect(line1).toContain('Garchomp Rock Slide vs.')
     expect(line1).toMatch(/\d%/)
-    expect(line2).toBe('Reg M-C · Doubles · ☀ Sun · Gravity · Mine: Tailwind · Opp: Reflect')
+    expect(line2).toBe(
+      `${defaultRegulation('champions').label.en} · Doubles · ☀ Sun · Gravity · Mine: Tailwind · Opp: Reflect`,
+    )
     expect(c.url).toMatch(/^http:\/\/localhost(:\d+)?\/#c2[\w-]+$/)
     expect(c.full).toBe(`${c.text}\n${c.url}`)
     expect(c.title).toBe('NCP Mobile Calc')

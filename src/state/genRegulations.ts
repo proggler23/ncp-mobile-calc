@@ -18,6 +18,7 @@ interface RegLabels {
 
 export const GEN_REGULATIONS: Partial<Record<DataGenId, readonly RegLabels[]>> = {
   champions: [
+    { id: 'regmd', en: 'Reg M-D', de: 'Reg. M-D' },
     { id: 'regmc', en: 'Reg M-C', de: 'Reg. M-C' },
     { id: 'regmb', en: 'Reg M-B', de: 'Reg. M-B' },
     { id: 'regma', en: 'Reg M-A', de: 'Reg. M-A' },

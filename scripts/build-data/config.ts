@@ -229,12 +229,18 @@ export const GENS: GenConfig[] = [
     label: 'Pokemon Champions',
     source: { kind: 'ps', mod: 'champions', learnGen: '9' },
     regulations: [
-      // Reg M-C is not in pokemon-showdown 0.11.11: hand-maintained (regulations/manual.json)
+      {
+        id: 'regmd',
+        label: { en: 'Reg M-D', de: 'Reg. M-D' },
+        format: '[Gen 9 Champions] VGC 2026 Reg M-D',
+        default: true,
+      },
+      // Reg M-D (above) and Reg M-C are not in pokemon-showdown 0.11.11: hand-maintained in
+      // regulations/manual.json (M-D added via scripts/detect-regulations).
       {
         id: 'regmc',
         label: { en: 'Reg M-C', de: 'Reg. M-C' },
         format: '[Gen 9 Champions] VGC 2026 Reg M-C',
-        default: true,
         usage: { id: 'gen9championsvgc2026regmc', months: ['2026-11', '2026-10', '2026-09'] },
       },
       {

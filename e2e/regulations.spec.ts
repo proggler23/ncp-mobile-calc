@@ -1,5 +1,8 @@
 import { type Page } from '@playwright/test'
 import { test, expect } from './fixtures'
+import { defaultRegulation } from './regulations'
+
+const DEFAULT_REG = `champions:${defaultRegulation('champions').id}`
 
 /** No element may poke out of the viewport horizontally (catches clipped overflow too). */
 async function nothingOverflows(page: Page) {
@@ -28,12 +31,12 @@ async function ready(page: Page) {
   })
 }
 
-test('regulation selector: default Reg M-C, species search follows the regulation', async ({
+test('regulation selector: the default regulation, species search follows the regulation', async ({
   page,
 }) => {
   await ready(page)
   const reg = page.getByLabel('Generation and regulation')
-  await expect(reg).toHaveValue('champions:regmc')
+  await expect(reg).toHaveValue(DEFAULT_REG)
 
   await page.getByRole('button', { name: /Choose my Pokémon/ }).click()
   const search = page.getByRole('searchbox')
@@ -59,6 +62,8 @@ test('regulation selector: default Reg M-C, species search follows the regulatio
 
 test('the item picker only lists legal items', async ({ page }) => {
   await ready(page)
+  // Pin a historic regulation that bans Choice Band explicitly (ids are append-only)
+  await page.getByLabel('Generation and regulation').selectOption('champions:regmc')
   await page.getByRole('button', { name: /Choose opponent/ }).click()
   await page.getByRole('searchbox').fill('Incineroar')
   await page

@@ -1,5 +1,6 @@
 import { type Page } from '@playwright/test'
 import { test as base, expect, interceptAnalytics } from './fixtures'
+import { defaultRegulation } from './regulations'
 
 /** The shared test with sending enabled (the flag only lifts the automated-browser block). */
 const test = base.extend<{ hits: URL[] }>({
@@ -41,7 +42,9 @@ test('app start: one page view of "/" and the generation event, nothing else lea
   hits,
 }) => {
   await page.goto('/?utm=secret#/')
-  await expect.poll(() => names(hits)).toContain('event:gen/champions/regmc')
+  await expect
+    .poll(() => names(hits))
+    .toContain(`event:gen/champions/${defaultRegulation('champions').id}`)
   await expect.poll(() => names(hits)).toContain('view:/')
   expect(names(hits).filter((n) => n === 'view:/')).toHaveLength(1)
   const view = hits.find((u) => !u.searchParams.get('e'))!

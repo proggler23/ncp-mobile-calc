@@ -8,7 +8,20 @@ import { store } from '../../state/app'
 import { abilityItems, itemItems, moveItems } from '../../state/catalog'
 import { prepareLib } from '../../state/lib'
 import { blankSet, legalAbilities } from '../../state/sets'
+import {
+  defaultRegulation,
+  popularRegulationIds,
+  regulationIds,
+  regulationLabel,
+} from '../../test/regulations'
+import { formatUsageMonth } from '../menu/DataVersionInfo'
 import { PokemonEditor } from './PokemonEditor'
+
+/** The regulation the generic popular tests use: the first one with Smogon data (not the default). */
+const POP = popularRegulationIds('champions')[0]!
+const POP_LABEL = regulationLabel('champions', POP)
+/** The usage month as the app prints it; the committed data is refreshed monthly. */
+const monthOf = (reg: string, lang: 'en' | 'de') => formatUsageMonth(popular.regs[reg]!.month, lang)
 
 let popular: PopularFile
 beforeAll(async () => {
@@ -45,7 +58,9 @@ describe('popular section of the move picker', () => {
     const dialog = screen.getByRole('dialog')
     expect(await within(dialog).findByRole('heading', { name: 'Popular in Reg M-C' })).toBeVisible()
     expect(within(dialog).getByRole('heading', { name: 'All legal moves' })).toBeVisible()
-    expect(within(dialog).getByText('Usage: Smogon (Showdown, 1760+), Oct 2026')).toBeVisible()
+    expect(
+      within(dialog).getByText(`Usage: Smogon (Showdown, 1760+), ${monthOf('regmc', 'en')}`),
+    ).toBeVisible()
     const pop = rows(within(dialog).getByRole('list', { name: 'Popular in Reg M-C' }))
     expect(pop[0]).toHaveTextContent(/^Fake Out/)
     expect(pctText(pop[0]!)).toMatch(/^9\d\.\d %$/)
@@ -64,7 +79,7 @@ describe('popular section of the move picker', () => {
   })
 
   it('offers only learnable, legal moves (others are dropped from the popular list)', async () => {
-    const reg = 'regmc'
+    const reg = POP
     const learnable = new Set(
       moveItems('champions', 'incineroar', 'en', reg).items.map((m) => m.id),
     )
@@ -76,8 +91,8 @@ describe('popular section of the move picker', () => {
     render(<Harness species="incineroar" regulation={reg} initial={{ moveIds: [] }} />)
     openMoves()
     const dialog = screen.getByRole('dialog')
-    await within(dialog).findByRole('heading', { name: 'Popular in Reg M-C' })
-    const ids = rows(within(dialog).getByRole('list', { name: 'Popular in Reg M-C' }))
+    await within(dialog).findByRole('heading', { name: `Popular in ${POP_LABEL}` })
+    const ids = rows(within(dialog).getByRole('list', { name: `Popular in ${POP_LABEL}` }))
     expect(ids).toHaveLength(expected)
   })
 
@@ -107,12 +122,12 @@ describe('popular section of the move picker', () => {
   })
 
   it('has no popular section for a species without data, or a generation without data', async () => {
-    const known = new Set(Object.keys(popular.regs.regmc!.species))
+    const known = new Set(Object.keys(popular.regs[POP]!.species))
     const noData = (await import('../../state/lib'))
       .getLib()
       .bridge.getBridge('champions')
       .data.species.find((s) => !known.has(s.id) && !s.isMega)!
-    render(<Harness species={noData.id} regulation="regmc" initial={{ moveIds: [] }} />)
+    render(<Harness species={noData.id} regulation={POP} initial={{ moveIds: [] }} />)
     openMoves()
     await new Promise((r) => setTimeout(r, 50))
     expect(within(screen.getByRole('dialog')).queryByRole('heading', { level: 3 })).toBeNull()
@@ -130,7 +145,9 @@ describe('popular section of the move picker', () => {
     openMoves()
     const dialog = screen.getByRole('dialog')
     expect(await within(dialog).findByRole('heading', { name: 'Popular in Reg M-B' })).toBeVisible()
-    expect(within(dialog).getByText('Usage: Smogon (Showdown, 1760+), Aug 2026')).toBeVisible()
+    expect(
+      within(dialog).getByText(`Usage: Smogon (Showdown, 1760+), ${monthOf('regmb', 'en')}`),
+    ).toBeVisible()
     rerender(
       <PokemonEditor
         gen="champions"
@@ -140,7 +157,9 @@ describe('popular section of the move picker', () => {
       />,
     )
     expect(await screen.findByRole('heading', { name: 'Popular in Reg M-C' })).toBeVisible()
-    expect(screen.getByText('Usage: Smogon (Showdown, 1760+), Oct 2026')).toBeVisible()
+    expect(
+      screen.getByText(`Usage: Smogon (Showdown, 1760+), ${monthOf('regmc', 'en')}`),
+    ).toBeVisible()
   })
 
   it('is localized (de) with the German regulation label and month', async () => {
@@ -152,7 +171,9 @@ describe('popular section of the move picker', () => {
       await within(dialog).findByRole('heading', { name: 'Beliebt in Reg. M-C' }),
     ).toBeVisible()
     expect(within(dialog).getByRole('heading', { name: 'Alle legalen Attacken' })).toBeVisible()
-    expect(within(dialog).getByText('Nutzung: Smogon (Showdown, 1760+), Okt. 2026')).toBeVisible()
+    expect(
+      within(dialog).getByText(`Nutzung: Smogon (Showdown, 1760+), ${monthOf('regmc', 'de')}`),
+    ).toBeVisible()
     expect(within(dialog).getByRole('list', { name: 'Beliebt in Reg. M-C' })).toBeVisible()
   })
 })
@@ -173,7 +194,7 @@ describe('popular section of the ability, item and nature pickers', () => {
   })
 
   it('item: only items that are legal in the regulation, in order of usage', async () => {
-    const reg = 'regmc'
+    const reg = POP
     const legal = new Set(itemItems('champions', 'en', reg).map((i) => i.id))
     const data = popular.regs[reg]!.species.incineroar!
     const expected = data.items.filter(([id]) => legal.has(id))
@@ -181,21 +202,21 @@ describe('popular section of the ability, item and nature pickers', () => {
     render(<Harness species="incineroar" regulation={reg} />)
     fireEvent.click(screen.getByRole('button', { name: /^Item/ }))
     const dialog = screen.getByRole('dialog')
-    await within(dialog).findByRole('heading', { name: 'Popular in Reg M-C' })
-    const pop = rows(within(dialog).getByRole('list', { name: 'Popular in Reg M-C' }))
+    await within(dialog).findByRole('heading', { name: `Popular in ${POP_LABEL}` })
+    const pop = rows(within(dialog).getByRole('list', { name: `Popular in ${POP_LABEL}` }))
     expect(pop.map(pctText)).toEqual(expected.map(([, p]) => `${p.toFixed(1)} %`))
     expect(within(dialog).getByRole('heading', { name: 'All legal items' })).toBeVisible()
   })
 
   it('nature: a picker (not a select) with popular natures first and 25 natures below', async () => {
-    render(<Harness species="incineroar" regulation="regmc" initial={{ nature: 'Serious' }} />)
+    render(<Harness species="incineroar" regulation={POP} initial={{ nature: 'Serious' }} />)
     expect(screen.queryByRole('combobox', { name: 'Nature' })).toBeNull()
     fireEvent.click(screen.getByRole('button', { name: /^Nature/ }))
     const dialog = screen.getByRole('dialog', { name: 'Nature' })
-    await within(dialog).findByRole('heading', { name: 'Popular in Reg M-C' })
+    await within(dialog).findByRole('heading', { name: `Popular in ${POP_LABEL}` })
     expect(within(dialog).getByRole('heading', { name: 'All natures' })).toBeVisible()
-    const top = popular.regs.regmc!.species.incineroar!.natures[0]!
-    const pop = rows(within(dialog).getByRole('list', { name: 'Popular in Reg M-C' }))
+    const top = popular.regs[POP]!.species.incineroar!.natures[0]!
+    const pop = rows(within(dialog).getByRole('list', { name: `Popular in ${POP_LABEL}` }))
     expect(pop[0]).toHaveTextContent(new RegExp(`^${top[0]}`))
     expect(pctText(pop[0]!)).toBe(`${top[1].toFixed(1)} %`)
     expect(rows(within(dialog).getByRole('list', { name: 'All natures' }))).toHaveLength(25)
@@ -222,4 +243,42 @@ describe('popular section of the ability, item and nature pickers', () => {
     expect(await within(dialog).findByRole('heading', { name: 'Popular in Reg C' })).toBeVisible()
     expect(within(dialog).getByText(/Smogon \(Showdown, 1760\+\), Apr 2023/)).toBeVisible()
   })
+})
+
+/** A regulation without Smogon popular data: the default when it has none (today Reg M-D), else any other. */
+const NO_POP = [defaultRegulation('champions').id, ...regulationIds('champions')].find(
+  (id) => !popularRegulationIds('champions').includes(id),
+)
+
+describe('regulation without popular data', () => {
+  it.skipIf(!NO_POP)(
+    NO_POP
+      ? `pickers render with no popular section in ${NO_POP}`
+      : 'skipped: every champions regulation has Smogon popular data, so the no-popular path cannot run',
+    async () => {
+      const reg = NO_POP!
+      expect(popular.regs[reg]).toBeUndefined()
+      render(<Harness species="incineroar" regulation={reg} initial={{ moveIds: [] }} />)
+      openMoves()
+      const dialog = screen.getByRole('dialog')
+      expect(within(dialog).queryByRole('heading', { name: /^Popular in/ })).toBeNull()
+      expect(within(dialog).queryByRole('heading', { level: 3 })).toBeNull()
+      expect(within(dialog).queryByText(/Smogon/)).toBeNull()
+      expect(within(dialog).getAllByRole('button').length).toBeGreaterThan(50)
+    },
+  )
+
+  it.skipIf(!NO_POP)(
+    NO_POP
+      ? `nature picker in ${NO_POP} lists the 25 natures without a popular section`
+      : 'skipped: every champions regulation has Smogon popular data, so the no-popular path cannot run',
+    () => {
+      render(<Harness species="incineroar" regulation={NO_POP!} initial={{ nature: 'Serious' }} />)
+      fireEvent.click(screen.getByRole('button', { name: /^Nature/ }))
+      const dialog = screen.getByRole('dialog', { name: 'Nature' })
+      expect(within(dialog).queryByRole('heading', { level: 3 })).toBeNull()
+      expect(within(dialog).queryByText(/Smogon/)).toBeNull()
+      expect(within(dialog).getAllByRole('button').length).toBeGreaterThanOrEqual(25)
+    },
+  )
 })

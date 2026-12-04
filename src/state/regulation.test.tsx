@@ -6,6 +6,7 @@ import type { DataGenId, SavedSetLike } from '../bridge/types'
 import { NO_REGULATION } from '../data/types'
 import type { SavedSet } from '../storage/types'
 import { emptySpread, getRepository } from '../storage'
+import { defaultRegulation, regulationIds } from '../test/regulations'
 import { resetAll } from '../test-utils'
 import { initApp, resetStore, setGen, setRegulation, store } from './app'
 import { abilityItems, itemItems, moveItems, speciesItems } from './catalog'
@@ -32,7 +33,8 @@ describe('regulation lists of the pickers', () => {
   it('champions: items == legal items, species == legal species the engine can calculate', () => {
     const engine = engineSpecies('champions')
     const unfiltered = speciesItems('champions', 'en', NO_REGULATION)
-    expect(regs('champions').map((r) => r.id)).toEqual(['regmc', 'regmb', 'regma'])
+    expect(regulationIds('champions').length).toBeGreaterThan(1)
+    expect(regs('champions').map((r) => r.id)).toEqual(regulationIds('champions'))
     for (const r of regs('champions')) {
       expect(itemItems('champions', 'en', r.id), r.id).toHaveLength(r.items.length)
       const species = speciesItems('champions', 'en', r.id)
@@ -46,10 +48,8 @@ describe('regulation lists of the pickers', () => {
       expect(missing.length, r.id).toBeLessThan(25)
       expect(missing.filter((x) => ['incineroar', 'garchomp', 'salamence'].includes(x))).toEqual([])
     }
-    // the known numbers of the committed data (update when a regulation changes)
-    expect(regs('champions').map((r) => itemItems('champions', 'en', r.id).length)).toEqual([
-      166, 148, 117,
-    ])
+    // the known item count of the committed Reg M-C data (update when its list changes)
+    expect(itemItems('champions', 'en', 'regmc')).toHaveLength(166)
   })
 
   it('"No filter" keeps the previous behaviour: everything the engine knows incl. natDex', () => {
@@ -64,7 +64,7 @@ describe('regulation lists of the pickers', () => {
   })
 
   it('champions: restricted legendaries and Mythicals are never legal; Reg M-C adds Pokémon and items', () => {
-    for (const r of ['regmc', 'regmb', 'regma']) {
+    for (const r of regulationIds('champions')) {
       const sp = ids(speciesItems('champions', 'en', r))
       expect(sp.has('koraidon'), r).toBe(false)
       expect(sp.has('miraidon'), r).toBe(false)
@@ -78,10 +78,79 @@ describe('regulation lists of the pickers', () => {
     expect(mc.has('salamencemega') && !mb.has('salamencemega')).toBe(true)
     expect(ids(itemItems('champions', 'en', 'regmc')).has('rockyhelmet')).toBe(true)
     expect(ids(itemItems('champions', 'en', 'regmb')).has('rockyhelmet')).toBe(false)
-    for (const r of ['regmc', 'regmb', 'regma']) {
-      expect(ids(itemItems('champions', 'en', r)).has('choiceband'), r).toBe(false)
+    for (const r of regulationIds('champions')) {
       expect(ids(itemItems('champions', 'en', r)).has('sitrusberry'), r).toBe(true)
     }
+  })
+
+  it('champions: Choice Band is banned in the historic regulations Reg M-A to M-C', () => {
+    // pinned by id (ids are append-only); later regulations may unban it
+    for (const r of ['regma', 'regmb', 'regmc']) {
+      expect(regulationIds('champions'), r).toContain(r)
+      expect(ids(itemItems('champions', 'en', r)).has('choiceband'), r).toBe(false)
+    }
+  })
+
+  it('champions: Reg M-D is Reg M-C plus 24 species and 12 items (incl. Choice Band)', () => {
+    const byId = new Map(regs('champions').map((r) => [r.id, r]))
+    const md = byId.get('regmd')!
+    const mc = byId.get('regmc')!
+    expect(md, 'regmd').toBeTruthy()
+    expect(mc, 'regmc').toBeTruthy()
+
+    const addedSpecies = [
+      'cobalion',
+      'cryogonal',
+      'dondozo',
+      'flamigo',
+      'flygon',
+      'grafaiai',
+      'greninjabond',
+      'grumpig',
+      'heatran',
+      'kecleon',
+      'latias',
+      'latios',
+      'porygonz',
+      'regice',
+      'regidrago',
+      'regieleki',
+      'regigigas',
+      'regirock',
+      'registeel',
+      'seviper',
+      'tatsugiri',
+      'terrakion',
+      'virizion',
+      'zangoose',
+    ]
+    const addedItems = [
+      'adrenalineorb',
+      'assaultvest',
+      'choiceband',
+      'choicespecs',
+      'flameorb',
+      'heatranite',
+      'latiasite',
+      'latiosite',
+      'mirrorherb',
+      'tatsugirinite',
+      'toxicorb',
+      'weaknesspolicy',
+    ]
+    // superset: nothing Reg M-C has is gone
+    const mdSpecies = new Set(md.species)
+    const mdItems = new Set(md.items)
+    expect(mc.species.filter((s) => !mdSpecies.has(s))).toEqual([])
+    expect(mc.items.filter((i) => !mdItems.has(i))).toEqual([])
+    // the difference is exactly the listed additions
+    expect(md.species.filter((s) => !new Set(mc.species).has(s)).sort()).toEqual(addedSpecies)
+    expect(md.items.filter((i) => !new Set(mc.items).has(i)).sort()).toEqual(addedItems)
+    expect(md.species.length).toBe(mc.species.length + addedSpecies.length)
+    expect(md.items.length).toBe(mc.items.length + addedItems.length)
+    // and the picker shows it
+    expect(ids(itemItems('champions', 'en', 'regmd')).has('choiceband')).toBe(true)
+    expect(ids(itemItems('champions', 'en', 'regmc')).has('choiceband')).toBe(false)
   })
 
   it('sv: Reg I allows Restricted Legendaries (a team-level limit) but not Mythicals', () => {
@@ -288,8 +357,8 @@ describe('regulation selection and persistence', () => {
 
   it('defaults to the regulation marked default, offers No filter last, and persists per gen', async () => {
     await initApp()
-    expect(store.get().regulation).toBe('regmc')
-    expect(regulationChoices('champions')).toEqual(['regmc', 'regmb', 'regma', 'none'])
+    expect(store.get().regulation).toBe(defaultRegulation('champions').id)
+    expect(regulationChoices('champions')).toEqual([...regulationIds('champions'), 'none'])
     setRegulation('regmb')
     expect(store.get().regulation).toBe('regmb')
     await setGen('sv')
@@ -321,7 +390,7 @@ describe('regulation selection and persistence', () => {
     render(<App />)
     await waitFor(() => expect(store.get().booted).toBe(true), { timeout: 20000 })
     const select = await screen.findByLabelText('Generation and regulation')
-    expect(select).toHaveValue('champions:regmc')
+    expect(select).toHaveValue(`champions:${defaultRegulation('champions').id}`)
     expect(screen.queryByLabelText('Regulation')).toBeNull() // no separate regulation row any more
     const options = within(select).getAllByRole('option')
     expect(options.map((o) => o.textContent)).toEqual(

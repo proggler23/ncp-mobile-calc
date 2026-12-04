@@ -4,6 +4,7 @@ import path from 'node:path'
 import { describe, expect, it } from 'vitest'
 import type { PopularFile } from '../../src/data/types'
 import type { RawGen } from './dex-sources'
+import { GENS } from './config'
 import { buildPopular, buildPopularRegulation, natureUsage, topUsage } from './popular'
 import type { Chaos, ChosenFormat } from './sets'
 
@@ -240,8 +241,12 @@ describe('committed champions popular.json', () => {
       'utf8',
     ),
   ) as PopularFile
-  it('has the three regulations from Smogon at cutoff 1760', () => {
-    expect(Object.keys(file.regs).sort()).toEqual(['regma', 'regmb', 'regmc'])
+  it('has exactly the regulations of the config that have Smogon usage, at cutoff 1760', () => {
+    const withUsage = GENS.find((g) => g.id === 'champions')!
+      .regulations!.filter((r) => r.usage)
+      .map((r) => r.id)
+    expect(withUsage.length).toBeGreaterThan(0)
+    expect(Object.keys(file.regs).sort()).toEqual([...withUsage].sort())
     for (const r of Object.values(file.regs)) {
       expect(r.cutoff).toBe(1760)
       expect(r.month).toMatch(/^\d{4}-\d{2}$/)
