@@ -1,0 +1,19 @@
+{
+  "_doc": "fixture copy of the shape of scripts/build-data/regulations/manual.json",
+  "gens": {
+    "champions": {
+      "regmc": {
+        "base": "regmb",
+        "verified": true,
+        "source": "fixture",
+        "note": "fixture",
+        "addSpecies": ["cobalion"],
+        "addItems": ["choiceband"],
+        "learnsets": {
+          "add": { "pinsir": ["slash"], "skarmory": ["slash"] },
+          "remove": { "persian": ["snore"] }
+        }
+      }
+    }
+  }
+}

@@ -102,13 +102,15 @@ jobs:
       # Hand the result to the publish job: a binary patch of the allowed paths + the gate summary.
       - name: Package the result
         if: ${{ steps.diff.outputs.changed == 'true' && (steps.gate.outputs.status == 'pass' || steps.gate.outputs.status == 'anomaly') }}
+        env:
+          STATUS: ${{ steps.gate.outputs.status }}
         run: |
           mkdir -p out
           # shellcheck disable=SC2086
           git add -A -- $UPDATE_PATHS
           git diff --cached --binary > out/update.patch
           cp .cache/check-data/result.md out/result.md
-          echo "${{ steps.gate.outputs.status }}" > out/status.txt
+          printf '%s\n' "$STATUS" > out/status.txt
       - name: Upload the result
         if: ${{ steps.diff.outputs.changed == 'true' && (steps.gate.outputs.status == 'pass' || steps.gate.outputs.status == 'anomaly') }}
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
@@ -187,6 +189,7 @@ jobs:
           add-paths: |
             src/data/generated
             src/bridge/generated
+            src/share/generated
             src/engine/__golden__
             vendor/ncp
           commit-message: 'chore(data): weekly refresh (needs review: gate anomaly)'

@@ -14,6 +14,7 @@
     "golden:capture": "node scripts/ncp-golden/capture.mjs",
     "engine:browser-verify": "node scripts/ncp-golden/browser-verify.mjs",
     "format": "prettier --write .",
+    "detect:regulations": "tsx scripts/detect-regulations/index.ts",
     "build:data": "tsx scripts/build-data/index.ts",
     "typecheck:data": "tsc -p scripts/build-data/tsconfig.json",
     "build:bridge": "tsx scripts/build-bridge/index.ts",

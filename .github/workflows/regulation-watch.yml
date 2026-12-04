@@ -1,0 +1,426 @@
+# Weekly watch for newly opened Pokemon Champions regulations in Showdown master
+# (config/formats.ts). When the detector (scripts/detect-regulations) finds one, it is added as an
+# UNVERIFIED manual regulation (config.ts, manual.json, genRegulations.ts), the data is rebuilt,
+# the validation gates run, and a DRAFT PR is opened for human review. Nothing is pushed to main.
+#   no new regulation      -> nothing happens
+#   gate pass / anomaly    -> draft PR (branch auto-update/regulation-<ids>), gate status in the body
+#   gate fail / detector   -> the job fails (GitHub notifies); no PR
+#   error or unresolved
+# Same two-job split as auto-update.yml so that no write permission is held while downloaded data
+# (Showdown formats.ts) and repository scripts are processed:
+#   detect   read-only token; detects, rebuilds OFFLINE, checks; uploads a patch + report as an
+#            artifact (plus a diagnostics artifact on every run, also on failure)
+#   publish  contents + pull-requests write; runs NO repository code (no npm ci, no scripts): it
+#            checks out the exact commit detect used, validates the patch (paths, file modes),
+#            applies it and opens / updates the draft PR against the default branch
+# Regulation-only diff: the data rebuild runs with the network blocked, so usage-derived files
+# (sets.json, popular.json, sources.json) keep their committed content and the PR never carries
+# usage-stat refreshes (those are auto-update.yml's job; Monday 06:00 UTC, this runs at 08:00).
+# The PR branch is rebuilt and force-pushed on every run while the regulation is not on the
+# default branch: reviewer commits pushed to it are overwritten (see the PR body checklist).
+name: Regulation watch (Champions)
+on:
+  schedule:
+    - cron: '0 8 * * 1'
+  workflow_dispatch:
+    inputs:
+      ref:
+        description: 'Full 40-char Showdown commit SHA to read config/formats.ts from (default: master HEAD)'
+        type: string
+        required: false
+        default: ''
+permissions:
+  contents: read
+concurrency:
+  group: regulation-watch
+  cancel-in-progress: false
+env:
+  # Paths this workflow may change (everything else in the checkout is ignored / never committed):
+  # the three files the detector edits + auto-update.yml's generated outputs.
+  REGWATCH_PATHS: scripts/build-data/config.ts scripts/build-data/regulations/manual.json src/state/genRegulations.ts src/data/generated src/bridge/generated src/share/generated src/engine/__golden__
+jobs:
+  detect:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    permissions:
+      contents: read
+    outputs:
+      changed: ${{ steps.diff.outputs.changed }}
+      status: ${{ steps.gate.outputs.status }}
+      head: ${{ steps.head.outputs.sha }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.event.repository.default_branch }}
+          persist-credentials: false
+      # The exact commit everything below is built from; publish checks out the same commit so the
+      # patch applies to the tree it was made from (not to a default branch that moved meanwhile).
+      - name: Record the checked-out commit
+        id: head
+        run: |
+          set -euo pipefail
+          sha=$(git rev-parse HEAD)
+          if [[ ! "$sha" =~ ^[0-9a-f]{40}$ ]]; then echo "::error::Unexpected HEAD sha."; exit 1; fi
+          echo "sha=$sha" >> "$GITHUB_OUTPUT"
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+
+      - name: Detect new regulations (writes config.ts, manual.json, genRegulations.ts)
+        id: detect
+        env:
+          # Read-only job token, only to lift the GitHub API rate limit for the commit lookup.
+          GITHUB_TOKEN: ${{ github.token }}
+          SHOWDOWN_REF: ${{ inputs.ref }}
+        run: |
+          set -euo pipefail
+          set -- --report "$RUNNER_TEMP/regulation-report.json"
+          if [ -n "$SHOWDOWN_REF" ]; then
+            # Whole-string match (bash =~ has no line anchors, so a newline cannot sneak through).
+            if [[ ! "$SHOWDOWN_REF" =~ ^[0-9a-f]{40}$ ]]; then
+              echo "::error::Input 'ref' must be a full 40-character lowercase hex commit SHA."
+              exit 1
+            fi
+            set -- "$@" --ref "$SHOWDOWN_REF"
+          fi
+          npm run detect:regulations -- "$@" > /dev/null
+          jq -e '(.newRegulations|type=="array") and (.unresolved|type=="array") and (.currentRegulations|type=="array")' "$RUNNER_TEMP/regulation-report.json" >/dev/null || { echo "::error::malformed detector report"; exit 1; }
+          n=$(jq '.newRegulations | length' "$RUNNER_TEMP/regulation-report.json")
+          if [ "$n" -gt 0 ]; then echo "new=true" >> "$GITHUB_OUTPUT"; else echo "new=false" >> "$GITHUB_OUTPUT"; fi
+      # Also written to $RUNNER_TEMP/diag/summary.md, which is uploaded as an artifact (see the end of
+      # this job) even when a later step fails.
+      - name: Detector summary
+        if: ${{ always() }}
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/diag"
+          r="$RUNNER_TEMP/regulation-report.json"
+          j="$RUNNER_TEMP/report-summary.json"
+          {
+            echo "### Regulation watch: detector report"
+            echo
+            if [ -f "$r" ] && jq -e 'type == "object"' "$r" > /dev/null 2>&1; then
+              # Warnings (untrusted text): each in a code span, backticks / CR / LF removed, capped.
+              jq -r '
+                def safe: tostring | gsub("[`\r\n]"; "") | .[0:300];
+                (.warnings // []) | (if type == "array" then . else [.] end) |
+                if length == 0 then "Detector warnings: none"
+                else "Detector warnings:", "", (.[0:50][] | "- `" + safe + "`") end
+              ' "$r" || echo "(could not read the warnings)"
+              echo
+              jq '{showdownSha, currentRegulations, newRegulations: [(.newRegulations // [])[] | {id, label, format, base}], unresolved, warnings}' "$r" > "$j" \
+                || echo '"(could not summarise the report)"' > "$j"
+              # Fence longer than any backtick run in the content, so the content cannot close it.
+              n=$(awk '{ while (match($0, /`+/)) { if (RLENGTH > m) m = RLENGTH; $0 = substr($0, RSTART + RLENGTH) } } END { print m + 0 }' "$j")
+              fence=$(printf '%*s' "$(( n >= 3 ? n + 1 : 3 ))" '' | tr ' ' '`')
+              echo "${fence}json"
+              cat "$j"
+              echo "$fence"
+            else
+              echo "Detector did not produce a report (it failed before writing one)."
+            fi
+          } | tee -a "$RUNNER_TEMP/diag/summary.md" >> "$GITHUB_STEP_SUMMARY"
+
+      # Only when something new was found. Same build sequence as auto-update.yml (minus ncp:sync),
+      # but OFFLINE: the network is blocked with the same preload as `npm run build:offline`
+      # (scripts/check-data/block-network.cjs). Smogon usage fetches then fail and build-data keeps
+      # the committed sets.json / popular.json (its documented fallback), so the rebuild differs
+      # from the checked-out commit only by what the new regulation drives (regulations.json,
+      # manual-regulation dex extras, version.json, bridge / share ids). Usage-stat refreshes stay
+      # the job of auto-update.yml; this PR never carries them (no conflict with that workflow).
+      - name: Rebuild game data offline (committed usage data kept)
+        if: ${{ steps.detect.outputs.new == 'true' }}
+        env:
+          NODE_OPTIONS: --require ./scripts/check-data/block-network.cjs
+        run: npm run build:data
+      - name: Rebuild bridge maps (offline)
+        if: ${{ steps.detect.outputs.new == 'true' }}
+        env:
+          NODE_OPTIONS: --require ./scripts/check-data/block-network.cjs
+        run: npm run build:bridge
+      - name: Extend share-id tables (append-only, offline)
+        if: ${{ steps.detect.outputs.new == 'true' }}
+        env:
+          NODE_OPTIONS: --require ./scripts/check-data/block-network.cjs
+        run: npm run build:share-ids
+      # Runs before the gates, so the gated tree is exactly the tree that goes into the PR.
+      - name: Keep the diff regulation-driven
+        if: ${{ steps.detect.outputs.new == 'true' }}
+        run: |
+          set -euo pipefail
+          # sources.json would only record the forced offline usage fallback; the sets / popular data
+          # it describes are unchanged, so the committed provenance stays correct.
+          git checkout -- src/data/generated/sources.json
+          # Drop rewrites that are semantically identical JSON (e.g. the share-id tables are written
+          # in a different layout than committed). Untracked (new) files are not touched.
+          git diff --name-only -z -- src/data/generated src/bridge/generated src/share/generated src/engine/__golden__ > "$RUNNER_TEMP/modified"
+          while IFS= read -r -d '' f; do
+            case "$f" in *.json) ;; *) continue ;; esac
+            if git show "HEAD:$f" | jq -S . > "$RUNNER_TEMP/old.json" 2> /dev/null \
+              && jq -S . "$f" > "$RUNNER_TEMP/new.json" 2> /dev/null \
+              && cmp -s "$RUNNER_TEMP/old.json" "$RUNNER_TEMP/new.json"; then
+              git checkout -- "$f"
+            fi
+          done < "$RUNNER_TEMP/modified"
+          # Fail closed: usage-derived files must not change in a regulation PR.
+          if ! git diff --quiet -- 'src/data/generated/*/sets.json' 'src/data/generated/*/popular.json' src/data/generated/sources.json; then
+            git diff --stat -- 'src/data/generated/*/sets.json' 'src/data/generated/*/popular.json' src/data/generated/sources.json
+            echo "::error::Usage-derived data changed in an offline rebuild; refusing to mix it into a regulation PR."
+            exit 1
+          fi
+          # shellcheck disable=SC2086
+          git status --short -- $REGWATCH_PATHS
+
+      - name: Validation gates (schema, count deltas, bridge coverage, vendor checksums, lint, typecheck, tests, build)
+        id: gate
+        if: ${{ steps.detect.outputs.new == 'true' }}
+        run: npm run check:data -- --full
+      - name: Gate summary
+        if: ${{ always() && steps.detect.outputs.new == 'true' }}
+        run: |
+          mkdir -p "$RUNNER_TEMP/diag"
+          if [ -f .cache/check-data/result.md ]; then
+            cat .cache/check-data/result.md
+          else
+            echo "Gate did not produce a result (earlier step failed)."
+          fi | tee -a "$RUNNER_TEMP/diag/summary.md" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Did anything change?
+        id: diff
+        if: ${{ steps.detect.outputs.new == 'true' }}
+        run: |
+          # shellcheck disable=SC2086
+          if [ -n "$(git status --porcelain -- $REGWATCH_PATHS)" ]; then
+            echo "changed=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "::error::Detector reported new regulations but no allowed file changed."
+            exit 1
+          fi
+
+      # Hand the result to the publish job: a binary patch of the allowed paths + report + gate summary.
+      - name: Package the result
+        if: ${{ steps.diff.outputs.changed == 'true' && (steps.gate.outputs.status == 'pass' || steps.gate.outputs.status == 'anomaly') }}
+        run: |
+          mkdir -p out
+          # shellcheck disable=SC2086
+          git add -A -- $REGWATCH_PATHS
+          # --no-renames: a moved file shows up as delete + create (publish rejects renames / copies).
+          git diff --cached --binary --no-renames > out/update.patch
+          cp "$RUNNER_TEMP/regulation-report.json" out/regulation-report.json
+          cp .cache/check-data/result.md out/result.md
+      - name: Upload the result
+        if: ${{ steps.diff.outputs.changed == 'true' && (steps.gate.outputs.status == 'pass' || steps.gate.outputs.status == 'anomaly') }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: regulation-watch-result
+          path: out
+          if-no-files-found: error
+          retention-days: 7
+
+      # Diagnostics for every run, including failed detector / gate runs (publish still only runs on
+      # pass / anomaly: it needs this job to succeed). A separate artifact, never read by publish.
+      - name: Collect diagnostics
+        if: ${{ always() }}
+        run: |
+          d="$RUNNER_TEMP/diag"
+          mkdir -p "$d"
+          for f in "$RUNNER_TEMP/regulation-report.json" .cache/check-data/result.md .cache/check-data/result.json .cache/build-data/report.json; do
+            if [ -f "$f" ]; then cp "$f" "$d/"; fi
+          done
+          git status --short > "$d/git-status.txt" 2>&1 || true
+          git diff --stat > "$d/git-diff-stat.txt" 2>&1 || true
+      - name: Upload diagnostics
+        if: ${{ always() }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: regulation-watch-diagnostics
+          path: ${{ runner.temp }}/diag
+          if-no-files-found: ignore
+          retention-days: 14
+
+  publish:
+    needs: detect
+    if: ${{ needs.detect.outputs.changed == 'true' && (needs.detect.outputs.status == 'pass' || needs.detect.outputs.status == 'anomaly') }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+      pull-requests: write
+    env:
+      STATUS: ${{ needs.detect.outputs.status }}
+      HEAD_SHA: ${{ needs.detect.outputs.head }}
+    steps:
+      # Same commit detect built from (detached HEAD); create-pull-request then rebases the change
+      # onto `base` (the default branch). If the default branch moved in a conflicting way, that
+      # rebase fails and so does this job (nothing is pushed).
+      - name: Validate the commit to check out
+        run: |
+          if [[ ! "$HEAD_SHA" =~ ^[0-9a-f]{40}$ ]]; then echo "::error::detect did not report a valid commit sha."; exit 1; fi
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ needs.detect.outputs.head }}
+          token: ${{ secrets.AUTO_UPDATE_TOKEN || github.token }}
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: regulation-watch-result
+          path: ${{ runner.temp }}/result
+
+      - name: Apply the result (only the allowed paths)
+        run: |
+          set -euo pipefail
+          patch="$RUNNER_TEMP/result/update.patch"
+          if [ ! -s "$patch" ]; then echo "::error::Patch is missing or empty."; exit 1; fi
+          # 1. It must apply cleanly to exactly this commit (nothing is written yet).
+          git apply --check --whitespace=nowarn "$patch"
+          # 2. Plain content changes only. git's own parser lists every non-content operation:
+          #    renames / copies / mode changes are refused explicitly, and new / deleted files must
+          #    be regular non-executable files (100644): no symlinks (120000), no submodules
+          #    (160000), no executables (100755).
+          git apply --summary "$patch" > "$RUNNER_TEMP/patch-summary.txt"
+          if grep -Eq '^ (rename|copy|mode change) ' "$RUNNER_TEMP/patch-summary.txt"; then
+            echo "::error::Patch contains a rename, copy or mode change."; exit 1
+          fi
+          if grep -Evq '^ (create|delete) mode 100644 ' "$RUNNER_TEMP/patch-summary.txt"; then
+            echo "::error::Patch creates / deletes something other than a regular 100644 file."; exit 1
+          fi
+          # 3. Every touched path is inside REGWATCH_PATHS, with a plain charset and no '..'.
+          git apply --numstat -z "$patch" > "$RUNNER_TEMP/patch-numstat"
+          count=0
+          while IFS= read -r -d '' rec; do
+            f=${rec#*$'\t'}; f=${f#*$'\t'}
+            ok=false
+            for p in $REGWATCH_PATHS; do
+              case "$f" in "$p"/*|"$p") ok=true ;; esac
+            done
+            case "$f" in *..*|/*|'') ok=false ;; esac
+            if [[ ! "$f" =~ ^[A-Za-z0-9._/@+-]+$ ]]; then ok=false; fi
+            if [ "$ok" != true ]; then echo "::error::Patch touches a disallowed path: $(printf '%q' "$f")"; exit 1; fi
+            count=$((count + 1))
+          done < "$RUNNER_TEMP/patch-numstat"
+          if [ "$count" -eq 0 ]; then echo "::error::Patch touches no file."; exit 1; fi
+          git apply --whitespace=nowarn "$patch"
+
+      # The report is untrusted data (derived from Showdown's formats.ts): it is only read with jq
+      # here, never interpolated into a shell line via ${{ }}. Ids must be exactly "reg" + two
+      # lowercase letters; the branch is built only from those validated ids and asserted again;
+      # every value written to GITHUB_OUTPUT has CR / LF removed. Body text goes into a file, with
+      # report values in code spans and the gate summary in an unbreakable fence.
+      - name: Build PR metadata and body
+        id: meta
+        run: |
+          set -euo pipefail
+          r="$RUNNER_TEMP/result/regulation-report.json"
+          # One key=value line per output; CR / LF stripped so a value cannot start another output.
+          out() { printf '%s=%s\n' "$1" "$(printf '%s' "$2" | tr -d '\r\n')" >> "$GITHUB_OUTPUT"; }
+          # \A / \z are whole-string anchors (jq's $ would also accept a trailing newline).
+          if ! jq -e '.newRegulations | type == "array" and length > 0 and all(.[]; .id | type == "string" and test("\\Areg[a-z]{2}\\z"))' "$r" > /dev/null; then
+            echo "::error::Report has no new regulation, or an id that is not 'reg' + two lowercase letters."
+            exit 1
+          fi
+          ids=$(jq -r '[.newRegulations[].id] | unique | join("-")' "$r")
+          branch="auto-update/regulation-$ids"
+          if [[ ! "$branch" =~ ^auto-update/regulation-[a-z0-9-]{1,60}$ ]]; then
+            echo "::error::Refusing the branch name (unexpected or too many regulation ids)."
+            exit 1
+          fi
+          labels=$(jq -r '[.newRegulations[] | ((.label.en? // .id) | tostring)] | join(", ")' "$r" | tr -cd 'A-Za-z0-9 ,._()/-' | cut -c1-100)
+          if [ -z "$labels" ]; then labels="$ids"; fi
+          case "$STATUS" in pass|anomaly) ;; *) echo "::error::Unexpected gate status."; exit 1 ;; esac
+          body="$RUNNER_TEMP/pr-body.md"
+          run_url="${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}"
+          jq -r --arg status "$STATUS" --arg run "$run_url" '
+            def safe: tostring | gsub("[`\r\n]"; "") | .[0:200];
+            def code: "`" + safe + "`";
+            def arr: (. // []) | if type == "array" then . else [.] end;
+            def list: arr | if length == 0 then "(none)" else map(code) | join(", ") end;
+            "Automatically detected new Pokemon Champions regulation(s) in Showdown `config/formats.ts`.",
+            "Added as **unverified** manual regulations (`verified: false`); the new regulation becomes the default.",
+            "",
+            "- Showdown commit: " + (.showdownSha | code),
+            "- Gate status: " + ($status | code),
+            "- Workflow run: " + $run,
+            "",
+            "Data scope: rebuilt offline from the base commit, so this PR contains only regulation-driven changes. Usage-derived files (`sets.json`, `popular.json`, `sources.json`) are unchanged; usage-stat refreshes come from the weekly auto-update.",
+            "",
+            (.newRegulations[] |
+              "### " + (.id | code) + " " + ((.label.en? // "") | code),
+              "",
+              "- Format: " + (.format | code),
+              "- Base: " + (.base | code) + (if .baseFormat then " (" + (.baseFormat | code) + ")" else "" end),
+              "- Added species: " + (.addSpecies | list),
+              "- Added items: " + (.addItems | list),
+              "- Removed species: " + (.removeSpecies | list),
+              "- Removed items: " + (.removeItems | list),
+              ""),
+            "### Detector warnings",
+            "",
+            ((.warnings | arr) | if length == 0 then "(none)" else (.[0:50][] | "- " + code) end),
+            "",
+            "### Review checklist",
+            "",
+            "- [ ] Check the detector warnings above",
+            "- [ ] Verify the species / item lists against the official regulation announcement",
+            "- [ ] Set `verified: true` in `scripts/build-data/regulations/manual.json` once confirmed",
+            "- [ ] Add Smogon usage stats for the new format once they exist (rerun `npm run build:data`)",
+            "- [ ] Tests derive the default and order from data; only update regulation-specific assertions (e.g. items newly legal/illegal) if any fail",
+            "- [ ] Do not push commits to this branch: every run of the regulation watch rebuilds it from the default branch and force-pushes it, which discards reviewer commits. For manual changes, check the branch out under a new name, push that and open a PR from it, then close this one (the watch recreates this PR weekly until the regulation is on the default branch).",
+            "",
+            "Note: if this PR was opened with the default GITHUB_TOKEN (no AUTO_UPDATE_TOKEN secret), CI does not run on it automatically; push a commit or close and re-open it to trigger CI.",
+            ""
+          ' "$r" > "$body"
+          # Gate summary: capped, and fenced with more backticks than any run in it, so its content
+          # can neither close the fence nor render as markdown / HTML in the PR.
+          res="$RUNNER_TEMP/result/result.md"
+          capped="$RUNNER_TEMP/result-capped.md"
+          max=20480
+          {
+            echo "## Gate summary"
+            echo
+            if [ -f "$res" ]; then
+              head -c "$max" "$res" > "$capped"
+              n=$(awk '{ while (match($0, /`+/)) { if (RLENGTH > m) m = RLENGTH; $0 = substr($0, RSTART + RLENGTH) } } END { print m + 0 }' "$capped")
+              fence=$(printf '%*s' "$(( n >= 3 ? n + 1 : 3 ))" '' | tr ' ' '`')
+              echo "${fence}text"
+              cat "$capped"
+              echo
+              echo "$fence"
+              if [ "$(wc -c < "$res")" -gt "$max" ]; then
+                echo
+                echo "(Truncated to $max bytes; the full gate summary is in the workflow run summary.)"
+              fi
+            else
+              echo "(no gate summary)"
+            fi
+          } >> "$body"
+          out branch "$branch"
+          out title "feat(data): add $labels (auto-detected, needs review)"
+          out body "$body"
+
+      # With AUTO_UPDATE_TOKEN unset, github.token is used: PRs / pushes made with GITHUB_TOKEN do
+      # NOT trigger ci.yml (on: pull_request / push). Reruns rebuild the same branch from the
+      # default branch + this run's patch and force-push it (create-pull-request uses
+      # --force-with-lease), so commits a reviewer pushed to the branch are overwritten; the PR body
+      # checklist says so. draft: true only applies on creation, so a PR a reviewer has marked
+      # ready is not turned back into a draft.
+      - name: Open / update the draft PR
+        uses: peter-evans/create-pull-request@15733dbdfeedb4f7fdb73d13c6f5ac83b710fab8 # v8.1.2
+        with:
+          token: ${{ secrets.AUTO_UPDATE_TOKEN || github.token }}
+          branch: ${{ steps.meta.outputs.branch }}
+          delete-branch: true
+          base: ${{ github.event.repository.default_branch }}
+          add-paths: |
+            scripts/build-data/config.ts
+            scripts/build-data/regulations/manual.json
+            src/state/genRegulations.ts
+            src/data/generated
+            src/bridge/generated
+            src/share/generated
+            src/engine/__golden__
+          commit-message: ${{ steps.meta.outputs.title }}
+          title: ${{ steps.meta.outputs.title }}
+          body-path: ${{ steps.meta.outputs.body }}
+          labels: data
+          draft: true
