@@ -287,26 +287,32 @@
       "popular": {
         "regmc": {
           "format": "gen9championsvgc2026regmc",
-          "month": "2026-10",
+          "month": "2026-11",
           "cutoff": 1760,
-          "battles": 1649648,
-          "url": "https://www.smogon.com/stats/2026-10/chaos/gen9championsvgc2026regmc-1760.json"
+          "battles": 1063949,
+          "url": "https://www.smogon.com/stats/2026-11/chaos/gen9championsvgc2026regmc-1760.json",
+          "usageSource": "config"
         },
         "regmb": {
           "format": "gen9championsvgc2026regmb",
           "month": "2026-08",
           "cutoff": 1760,
           "battles": 1269250,
-          "url": "https://www.smogon.com/stats/2026-08/chaos/gen9championsvgc2026regmb-1760.json"
+          "url": "https://www.smogon.com/stats/2026-08/chaos/gen9championsvgc2026regmb-1760.json",
+          "usageSource": "config"
         },
         "regma": {
           "format": "gen9championsvgc2026regma",
           "month": "2026-05",
           "cutoff": 1760,
           "battles": 3355619,
-          "url": "https://www.smogon.com/stats/2026-05/chaos/gen9championsvgc2026regma-1760.json"
+          "url": "https://www.smogon.com/stats/2026-05/chaos/gen9championsvgc2026regma-1760.json",
+          "usageSource": "config"
         }
       },
+      "popularPending": [
+        "regmd"
+      ],
       "gaps": [
         "Source is the pokemon-showdown 'champions' mod (legal dex = isNonstandard null, Megas included, 20 PP cap, Mega Stones in items).",
         "Champions uses Stat Points instead of EVs: each point adds +1 to the stat (HP +1 too), 66 points total, max 32 per stat, IVs fixed at 31. In this data the \"evs\" fields of sets hold Stat Points. Verify limits against the Showdown validator when it lands (stat formula is stat + SP + 20; HP +75).",
