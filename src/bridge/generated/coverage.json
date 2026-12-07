@@ -1685,7 +1685,8 @@
   },
   "abilities": {
    "ncpOnly": [
-    "Aura Guard"
+    "Aura Guard",
+    "Special Order"
    ],
    "sdOnly": []
   }

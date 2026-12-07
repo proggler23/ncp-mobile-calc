@@ -101,7 +101,7 @@ function toggleOverflowCustomMods(calledByCustModToggle = false) {
 }
 
 // auto-calc stats and current HP on change
-$(".level").keyup(function() {
+$(".level").keyup(function () {
     var poke = $(this).closest(".poke-info");
     calcHP(poke);
     calcStats(poke);
@@ -259,7 +259,7 @@ $(".sd .base, .sd .evs, .sd .ivs, .sd .avs, .sd .sps").bind("keyup change", func
 $(".sp .base, .sp .evs, .sp .ivs, .sp .avs, .sp .sps").bind("keyup change", function() {
     calcStat($(this).closest(".poke-info"), 'sp');
 });
-$(".evs").bind("keyup change", function() {
+$(".evs").bind("keyup change", function () {
     calcEvTotal($(this).closest(".poke-info"));
 });
 $(".ivs").bind("keyup change", function () {
@@ -416,7 +416,7 @@ $(".hp-bar").on("input", function () {
 
 $(".tera-type").bind("keyup change", function () {
     var poke = $(this).closest(".poke-info");
-    teraStellarBtns(poke, poke.find(".tera").prop("checked"), $(this).val() === 'Stellar')
+    teraStellarBtns(poke, poke.find(".tera").prop("checked"), $(this).val() === 'Stellar');
 });
 
 function teraStellarBtns(poke, isTera, isStellar) {
@@ -707,6 +707,23 @@ function removeTerrain() {
     $("input:radio[id='noterrain']").prop("checked", true);
 }
 
+function checkDoubles() {
+    if (this.value == 'Doubles') {
+        $(`.format-specific.gen-specific.g${gen}`).show();
+        if (localStorage['dex'] == 'natdex') {
+            $(`.format-specific.natdex-specific.n${gen}`).show();
+        }
+    }
+    else {
+        $(`.format-specific.gen-specific.g${gen}`).hide();
+        if (localStorage['dex'] == 'natdex') {
+            $(`.format-specific.natdex-specific.n${gen}`).hide();
+        }
+    }
+}
+
+$("input:radio[name=format]").on('change', checkDoubles);
+
 $(".item").bind("keyup change", function () {
     var thisMon = $(this).closest(".poke-info");
     setHitsVal(thisMon, thisMon.find("select.ability").val(), $(this).val());
@@ -770,7 +787,7 @@ $(".status").bind("keyup change", function() {
 });
 
 // auto-update move details on select
-$(".move-selector").change(function() {
+$(".move-selector").change(function () {
     var moveName = $(this).val();
     var move = moves[moveName] || moves['(No Move)'];
     var moveGroupObj = $(this).parent();
@@ -1219,8 +1236,8 @@ $(".set-selector").change(function () {
         dontCheckHiddenPower = true;
         if (pokemonName in setdex && setName in setdex[pokemonName]) {
             var set = setdex[pokemonName][setName];
-            if ($.isEmptyObject(setdexCustom) == false && pokemonName in setdexCustom && setName in setdexCustom[pokemonName] && !LEFT_SIDEBAR_NAMES.includes(setName) && !RIGHT_SIDEBAR_NAMES.includes(setName)) {
-                $(this).closest(".poke-info").find(".setCalc").val(setName);
+            if ($.isEmptyObject(setdexCustom) == false && pokemonName in setdexCustom && setName in setdexCustom[pokemonName] && checkSetName(setName)) {
+                //$(this).closest(".poke-info").find(".setCalc").val(setName);
                 $(this).closest(".poke-info").find(".delset").show();
             }
             else {
@@ -1321,6 +1338,7 @@ $(".set-selector").change(function () {
                 pokeObj.find(".friendship").val(70);
             }
         }
+        $(this).closest(".poke-info").find(".setCalc").val(setName);
         abilityObj.change();
         var formeObj = $(this).siblings().find(".forme").parent();
         itemObj.prop("disabled", false);
@@ -1363,6 +1381,16 @@ $(".set-selector").change(function () {
 
     calcQueue--;
 });
+
+function checkSetName(setName) {
+    if (['7.5', '9.5'].includes(gen)) {
+        return !LEFT_SIDEBAR_NAMES.includes(setName) && !RIGHT_SIDEBAR_NAMES.includes(setName);
+    }
+    else {
+        let teamNameIdx = setName.indexOf(' Team Slot ');
+        return teamNameIdx == -1 || !(Object.keys(SAVED_TEAMS).includes(setName.substring(0, teamNameIdx)));
+    }
+}
 
 function showFormes(formeObj, setName, pokemonName, pokemon) {
     var defaultForme = 0;
@@ -1698,7 +1726,7 @@ function calcUserHP(move, user, target, minDamage, maxDamage, isLeechSeed) {
                 userMaxDamage -= Math.max(1, Math.floor(usedMax / (8 * dynamaxHP)));
             }
         }
-        else if (userItem == "Life Orb" && move.category != "Status") {
+        else if (userItem == "Life Orb" && move.category != "Status" && user.ability != "Magic Guard") {
             userMinDamage += Math.max(1, Math.floor(user.maxHP / (10 * dynamaxHP)));
             userMaxDamage += Math.max(1, Math.floor(user.maxHP / (10 * dynamaxHP)));
         }
@@ -1965,7 +1993,7 @@ function Pokemon(pokeInfo) {
         lockItemCheck = "Griseous Core";
         //lockItemCheck = LOCK_ITEM_LOOKUP[''];               
     if (lockItemCheck !== undefined) {
-        var NAME_NON_MATCH_CHECK = ['Ultra Necrozma', 'Mega Floette', 'Mega Zygarde', 'Mega Meowstic'/*, 'Mega Tatsugiri', 'Mega Magearna'*/]; //Last 3 are for future proofing just in case
+        var NAME_NON_MATCH_CHECK = ['Ultra Necrozma', 'Mega Floette', 'Mega Zygarde', 'Mega Meowstic', 'Mega Tatsugiri'/*, 'Mega Magearna'*/]; //Last 3 are for future proofing just in case
         if (this.name && pokemonName && (this.name.includes(pokemonName) || NAME_NON_MATCH_CHECK.includes(this.name))) {    //if this if statement isn't here then sets won't change items from locked items properly
             pokeInfo.find(".item").val(lockItemCheck);
             pokeInfo.find(".item").trigger('change.select2');
@@ -2159,6 +2187,9 @@ function Field() {
     var isBinding = [$("#bindingL").prop("checked"), $("#bindingR").prop("checked")];
     var isAquaRing = [$("#aquaRingL").prop("checked"), $("#aquaRingR").prop("checked")];
     var isNightmare = [$("#nightmareL").prop("checked"), $("#nightmareR").prop("checked")];
+    var isFlashFireChamps = /*(!isNeutralizingGas) ? */[$("#flashFireChampsR").prop("checked"), $("#flashFireChampsL").prop("checked")]/* : false*/;
+    //Current guess is, given that it's now a status, it won't go away when Neutralizing Gas is active
+    var isSingleTarget = [$("#singleTargetL").prop("checked"), $("#singleTargetR").prop("checked")];
 
     this.getNeutralGas = function () {
         return isNeutralizingGas;
@@ -2182,11 +2213,11 @@ function Field() {
         terrain = "";
     };
     this.getSide = function (i) {
-        return new Side(format, terrain, weather, isGravity, isSR[i], spikes[i], isReflect[i], isLightScreen[i], isForesight[i], isHelpingHand[i], isFriendGuard[i], isBattery[i], isProtect[i], isPowerSpot[i], isSteelySpirit[i], isNeutralizingGas, isGMaxField[i], isFlowerGiftSpD[i], isFlowerGiftAtk[i], isTailwind[i], isSaltCure[i], isAuroraVeil[i], isSwamp[i], isSeaFire[i], isRedItem[i], isBlueItem[i], isCharge[i], isLeechSeed[i], isIngrain[i], isCurse[i], isBinding[i], isAquaRing[i], isNightmare[i]);
+        return new Side(format, terrain, weather, isGravity, isSR[i], spikes[i], isReflect[i], isLightScreen[i], isForesight[i], isHelpingHand[i], isFriendGuard[i], isBattery[i], isProtect[i], isPowerSpot[i], isSteelySpirit[i], isNeutralizingGas, isGMaxField[i], isFlowerGiftSpD[i], isFlowerGiftAtk[i], isTailwind[i], isSaltCure[i], isAuroraVeil[i], isSwamp[i], isSeaFire[i], isRedItem[i], isBlueItem[i], isCharge[i], isLeechSeed[i], isIngrain[i], isCurse[i], isBinding[i], isAquaRing[i], isNightmare[i], isFlashFireChamps[i], isSingleTarget[i]);
     };
 }
 
-function Side(format, terrain, weather, isGravity, isSR, spikes, isReflect, isLightScreen, isForesight, isHelpingHand, isFriendGuard, isBattery, isProtect, isPowerSpot, isSteelySpirit, isNeutralizingGas, isGmaxField, isFlowerGiftSpD, isFlowerGiftAtk, isTailwind, isSaltCure, isAuroraVeil, isSwamp, isSeaFire, isRedItem, isBlueItem, isCharge, isLeechSeed, isIngrain, isCurse, isBinding, isAquaRing, isNightmare) {
+function Side(format, terrain, weather, isGravity, isSR, spikes, isReflect, isLightScreen, isForesight, isHelpingHand, isFriendGuard, isBattery, isProtect, isPowerSpot, isSteelySpirit, isNeutralizingGas, isGmaxField, isFlowerGiftSpD, isFlowerGiftAtk, isTailwind, isSaltCure, isAuroraVeil, isSwamp, isSeaFire, isRedItem, isBlueItem, isCharge, isLeechSeed, isIngrain, isCurse, isBinding, isAquaRing, isNightmare, isFlashFireChamps, isSingleTarget) {
     this.format = format;
     this.terrain = terrain;
     this.weather = weather;
@@ -2220,15 +2251,18 @@ function Side(format, terrain, weather, isGravity, isSR, spikes, isReflect, isLi
     this.isBinding = isBinding;
     this.isAquaRing = isAquaRing;
     this.isNightmare = isNightmare;
+    this.isFlashFireChamps = isFlashFireChamps;
+    this.isSingleTarget = isSingleTarget;
 }
 
 var gen, pokedex, setdex, setdexCustom, typeChart, moves, abilities, items, STATS, calculateAllMoves, calcHP, calcStat;
 
 $(".gen").change(function () {
     var genStr = $(this).val();
+    let isMainCalcPage = !(['7.5', '9.5'].includes(genStr));
     gen = +genStr;
 
-    if (!(genStr.includes('.'))) {
+    if (isMainCalcPage) {
         localStorage.setItem("gen", gen);
     }
 
@@ -2375,6 +2409,9 @@ $(".gen").change(function () {
     $(".gen-specific.g" + gen).show();
     $(".gen-specific").not(".g" + gen).hide();
     loadSetdexScript();
+    if (isMainCalcPage) {
+        loadSavedTeams();
+    }
     if (gen >= 5) {
         if (isCustomMods) {
             $(".custom-mods-group").show();
@@ -2426,13 +2463,22 @@ $(".gen").change(function () {
     $("select.ability").find("option").remove().end().append("<option value=\"\">(other)</option>" + abilityOptions);
     var itemOptions = getSelectOptions(items, true);
     $("select.item").find("option").remove().end().append("<option value=\"\">(none)</option>" + itemOptions);
+    if (isMainCalcPage) {
+        var savedTeamSelection = getSelectOptions(Object.keys(SAVED_TEAMS), true);
+        $("select.team-selector").find("option").remove().end().append("<option value=\"\">---</option>" + savedTeamSelection);
+    }
 
     $(".delset").hide();
     resetSetSelectors();
     $(".sidebarMon").hide();
     $(".sidebarAdd").show();
-    loadSidebar(1);
-    loadSidebar(2);
+    if (isMainCalcPage) {
+        initialLoadSidebar();
+    }
+    else {
+        loadSidebar(1);
+        loadSidebar(2);
+    }
 });
 
 function clearField() {
@@ -2505,6 +2551,10 @@ function clearField() {
     $("#aquaRingR").prop("checked", false);
     $("#nightmareL").prop("checked", false);
     $("#nightmareR").prop("checked", false);
+    $("#flashFireChampsL").prop("checked", false);
+    $("#flashFireChampsR").prop("checked", false);
+    $("#singleTargetL").prop("checked", false);
+    $("#singleTargetR").prop("checked", false);
     if (gen == 7.5) {
         $("#singles").prop("checked", true);
     }
@@ -2609,15 +2659,42 @@ function getSetOptions(p) {
     return setOptions;
 }
 
-function getSelectOptions(arr, sort, defaultIdx) {
+/**
+ * Returns the index of the first numeric value after the last non-numeric value at the end of a string. If there are only numeric values, returns -1.
+ * @param {string} str
+ */
+function indexOfEndingNumber(str) {
+    for (let i = str.length - 1; i > 0; i--) {
+        if (!(str[i] >= '0' && str[i] <= '9')) {
+            return i + 1;
+        }
+    }
+    return -1;
+}
+
+/**
+ * Sorts strings normally, unless they are equivalent strings save for the final number, then the order is determined by the numeric value of the final number. Purely numeric strings do not apply.
+ * @param {string} a
+ * @param {string} b
+ */
+function sortByEndingNumbers(a, b) {
+    let numIdxA = indexOfEndingNumber(a), numIdxB = indexOfEndingNumber(b);
+    let compareA = a, compareB = b;
+    if (numIdxA == numIdxB && numIdxA > -1) {
+        compareA = a.substring(0, numIdxA);
+        compareB = b.substring(0, numIdxB);
+        if (compareA == compareB) {
+            return +(a.substring(numIdxA, a.length)) - +(b.substring(numIdxB, b.length));
+        }
+    }
+    return compareA > compareB ? 1 : compareA < compareB ? -1 : 0;
+}
+
+function getSelectOptions(arr, sort, defaultIdx = 0) {
     if (sort) {
-        arr.sort();
+        arr.sort(sortByEndingNumbers);
     }
     var r = '';
-    // Zero is of course false too, but this is mostly to coerce undefined.
-    if (!defaultIdx) {
-        defaultIdx = 0;
-    }
     for (var i = 0, n = arr.length; i < n; i++) {
         if (i === defaultIdx) {
             r += '<option value="' + arr[i] + '" selected="selected">' + arr[i] + '</option>';
@@ -2685,6 +2762,13 @@ function resetSetSelectors() {
 
 $(document).ready(function () {
     checkaprilfools();
+    if (localStorage["team_names_updated"] != "true" && !(['Legends: Z-A Damage Calculator', "Let's Go: Pikachu/Eevee Damage Calculator"].includes($('.title-text')[0].textContent))) {
+        oldToNewTeamNames();
+    }
+    if (localStorage["fix_update_issue"] != "true" && !(['Legends: Z-A Damage Calculator', "Let's Go: Pikachu/Eevee Damage Calculator"].includes($('.title-text')[0].textContent))) {
+        fixTeamConversion();
+    }
+    storedSetFixes();
     $(".stellar-btn").hide();
     getGen();
     $(".terrain-trigger").bind("change keyup", getTerrainEffects);
@@ -2712,8 +2796,15 @@ $(document).ready(function () {
             return text.toUpperCase().indexOf(term.toUpperCase()) === 0 || text.toUpperCase().includes(" " + term.toUpperCase());
         }
     });
+    $(".team-selector").select2({
+        dropdownAutoWidth: true,
+        matcher: function (term, text) {
+            // 2nd condition is for ease of use
+            return text.toUpperCase().indexOf(term.toUpperCase()) === 0 || text.toUpperCase().includes(" " + term.toUpperCase());
+        }
+    });
+    setResultDisplay();
     resetSetSelectors();
-    storedSetFixes();
 });
 
 //var testCalls = 0;
