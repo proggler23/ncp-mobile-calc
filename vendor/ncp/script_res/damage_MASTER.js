@@ -72,6 +72,9 @@ function buildDescription(description) {
     if (description.isFlowerGiftAtk) {
         output += "Flower Gift ";
     }
+    if (description.isFlashFireChamps) {
+        output += "Flash Fire Boost ";
+    }
     if (description.meFirst) {
         output += "Me First ";
     }
@@ -325,7 +328,7 @@ function getFinalSpeed(pokemon, weather, tailwind, swamp, terrain) {
     {
         otherSpeedMods *= 1.5;
     } //e. Slow Start
-    else if (pokemon.ability === "Slow Start")
+    else if (pokemon.ability === "Slow Start" && pokemon.abilityOn)
     {
         otherSpeedMods *= 0.5;
     } //f. 2x Abilities
@@ -551,7 +554,7 @@ function checkSupersweetSyrup(source, target) {
             target.boosts[AT] = Math.min(6, target.boosts[AT] + 2);
         }
         else if (target.ability === "Competitive") {
-            target.boosts[AT] = Math.min(6, target.boosts[SA] + 2);
+            target.boosts[SA] = Math.min(6, target.boosts[SA] + 2);
         }
     }
 }
@@ -597,6 +600,9 @@ function checkSwordShield(pokemon) {
     }
     else if (pokemon.ability === "Dauntless Shield" && (gen !== 9 || pokemon.abilityOn)) {
         pokemon.boosts[DF] = Math.min(6, pokemon.boosts[DF] + 1);
+    }
+    else if (pokemon.ability === "Special Order") {
+        pokemon.boosts[SA] = Math.min(6, pokemon.boosts[SA] + 1);
     }
 }
 
@@ -681,7 +687,7 @@ function checkEmbodyAspect(pokemon) {
 
 //If we play VGC on a game with Ash Greninja I should just delete this function
 function checkBattleBond(pokemon) {
-    if (pokemon.ability === 'Battle Bond' && pokemon.abilityOn && gen == 9) {
+    if (pokemon.ability === 'Battle Bond' && pokemon.abilityOn && gen >= 9) {
         pokemon.boosts[AT] = Math.min(6, pokemon.boosts[AT] + 1);
         pokemon.boosts[SA] = Math.min(6, pokemon.boosts[SA] + 1);
         pokemon.boosts[SP] = Math.min(6, pokemon.boosts[SP] + 1);
@@ -1147,7 +1153,7 @@ function immunityChecks(move, attacker, defender, field, description, defAbility
         description.defenderAbility = defAbility;
         return { "damage": [0], "description": buildDescription(description) };
     }
-    if (move.name === "Fling" && cantFlingItem(attacker.item, attacker.name, defAbility)) {
+    if (move.name === "Fling" && cantFlingItem(attacker.item, attacker.name, defAbility, attacker.ability)) {
         description.attackerItem = attacker.item;
         return { "damage": [0], "description": buildDescription(description) };
     }
@@ -1366,11 +1372,11 @@ function basePowerFunc(move, description, turnOrder, attacker, defender, field, 
         //c.iii. Crush Grip, Wring Out, Hard Press
         case "Crush Grip":
         case "Wring Out":
-            basePower = Math.floor(pokeRound(120 * 100 * Math.floor(defender.curHP * 0x1000 / defender.maxHP) / 0x1000) / 100);
+            basePower = Math.max(1, Math.floor(pokeRound(120 * 100 * Math.floor(defender.curHP * 0x1000 / defender.maxHP) / 0x1000) / 100));
             description.moveBP = basePower;
             break;
         case "Hard Press":
-            basePower = Math.floor(pokeRound(100 * 100 * Math.floor(defender.curHP * 0x1000 / defender.maxHP) / 0x1000) / 100);
+            basePower = Math.max(1, Math.floor(pokeRound(100 * 100 * Math.floor(defender.curHP * 0x1000 / defender.maxHP) / 0x1000) / 100));
             description.moveBP = basePower;
             break;
 
@@ -1670,11 +1676,16 @@ function calcBPMods(attacker, defender, field, move, description, ateIzeBoosted,
     //g. 1.5x Abilities (Technician, Flare Boost, Toxic Boost, Strong Jaw, Mega Launcher, Steely Spirit)
     if ((attacker.ability === "Technician" && tempBP <= 60) ||
         (attacker.ability === "Flare Boost" && attacker.status === "Burned" && move.category === "Special") ||
-        (attacker.ability === "Toxic Boost" && (attacker.status === "Poisoned" || attacker.status === "Badly Poisoned") && move.category === "Physical") ||
+        (attacker.ability === "Toxic Boost" && (attacker.status === "Poisoned" || attacker.status === "Badly Poisoned") && move.category === "Physical" && gen < 10) ||
         (attacker.ability === "Mega Launcher" && move.isPulse) ||
         (attacker.ability === "Strong Jaw" && move.isBite) ||
         (attacker.ability === "Steely Spirit" && move.type === "Steel")) {
         bpMods.push(0x1800);
+        description.attackerAbility = attacker.ability;
+    }
+    //g.i. 2x Abilities (Toxic Boost Champions)
+    if (attacker.ability === "Toxic Boost" && (attacker.status === "Poisoned" || attacker.status === "Badly Poisoned") && move.category === "Physical" && gen == 10) {
+        bpMods.push(0x2000);
         description.attackerAbility = attacker.ability;
     }
 
@@ -1873,6 +1884,9 @@ function calcAttack(move, attacker, defender, description, isCritical, defAbilit
         attack = attackSource.rawStats[attackStat];
         description.defenderAbility = defAbility;
         description.attackBoost = attackSource.boosts[attackStat];
+        if (isMidMoveAtkBoost) {
+            attacker.boosts[attackStat] -= (1 * isContrary);
+        }
     }
     else if (isMidMoveAtkBoost) {
         description.attackBoost = attacker.boosts[attackStat];
@@ -1944,6 +1958,11 @@ function calcAtMods(move, attacker, defAbility, description, field) {
         atMods.push(0x1800);
         description.isFlowerGiftAtk = true;
         description.weather = field.weather;
+    }
+    //d.i. Flash Fire (Champions)
+    if (gen == 10 && field.isFlashFireChamps && !(attacker.ability === "Flash Fire" && attacker.abilityOn) && move.type === "Fire") {
+        atMods.push(0x1800);
+        description.isFlashFireChamps = true;
     }
     //d. 1.5x Offensive Abilities
     if ((attacker.ability === "Guts" && attacker.status !== "Healthy" && move.category === "Physical")
@@ -2161,8 +2180,9 @@ function calcBaseDamage(attacker, basePower, attack, defense) {
 //8. General Damage Mods
 function calcGeneralMods(baseDamage, move, attacker, defender, defAbility, field, description, isCritical, typeEffectiveness, isQuarteredByProtect, hitsPhysical) {
     //a. Spread Move mod
-    if (field.format !== "Singles" && move.isSpread) {
+    if (field.format !== "Singles" && move.isSpread && !field.isSingleTarget) {
         baseDamage = pokeRound(baseDamage * 0xC00 / 0x1000);
+        //description.isSingleTarget = field.isSingleTarget;
     }
     //b. Parental Bond mod
     var childMod = gen >= 7 ? 0x0400 : 0x0800;
@@ -2463,7 +2483,7 @@ function checkAddCalcQualifications(attacker, defender, move, field, hitsPhysica
         resistBerry: false,
         multiscale: false,
         weakArmor: false,
-        parentalBond: attacker.ability === "Parental Bond" && move.hits === 1 && !move.hitRange && (field.format === "Singles" || !move.isSpread),
+        parentalBond: attacker.ability === "Parental Bond" && move.hits === 1 && !move.hitRange && (field.format === "Singles" || !move.isSpread || field.isSingleTarget),
         gooey: false,
         kee: false,
         maranga: false,
