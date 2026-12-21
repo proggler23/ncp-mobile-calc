@@ -29,7 +29,7 @@ export async function cachedText(
       const text = await readFile(file, 'utf8')
       if (text.startsWith(MISSING)) {
         if (Date.now() - st.mtimeMs < 24 * 3600_000) return null
-      } else if (Date.now() - st.mtimeMs < ttlMs) return text
+      } else if (ttlMs > 0 && Date.now() - st.mtimeMs < ttlMs) return text
     }
   } catch {
     /* not cached */
