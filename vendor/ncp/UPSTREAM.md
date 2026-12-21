@@ -2,8 +2,8 @@
 
 - Repository: https://github.com/nerd-of-now/NCP-VGC-Damage-Calculator
 - Branch: main
-- Commit SHA: 53bf3b252bdda605d2f547cc963fd5180fdf6d5c (committer date 2026-12-12)
-- Synced at: 2026-12-15T00:51:00Z
+- Commit SHA: 580b90d8b5bfe38040653e643ff1ed9744bdec84 (committer date 2026-12-17)
+- Synced at: 2026-12-21T07:33:07Z
 - License: MIT (see `LICENSE`, copied unmodified from upstream)
 
 Files under `script_res/` are copied byte-for-byte from the upstream clone, except where a patch in
