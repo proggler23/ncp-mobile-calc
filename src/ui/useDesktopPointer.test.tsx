@@ -10,7 +10,9 @@ afterEach(() => {
 })
 
 describe('useDesktopPointer', () => {
-  it('is false without matchMedia (jsdom) and for touch', () => {
+  it('is false without matchMedia and for touch', () => {
+    // jsdom >= 31.2 ships a matchMedia that reports a wide, hover-capable viewport: stub it away.
+    vi.stubGlobal('matchMedia', undefined)
     expect(renderHook(() => useDesktopPointer()).result.current).toBe(false)
     mockDesktop(false)
     expect(renderHook(() => useDesktopPointer()).result.current).toBe(false)
