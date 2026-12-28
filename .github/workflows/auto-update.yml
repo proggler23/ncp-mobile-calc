@@ -69,11 +69,20 @@ jobs:
       - name: Extend share-id tables (append-only)
         run: npm run build:share-ids
 
+      # Compare-only: flags (anomaly) when Showdown master's Champions learnsets no longer match the
+      # newest regulation's learnset changes; fixing it is a manual step (docs/MAINTENANCE.md,
+      # "Champions learnsets"). Network trouble is only a note.
+      - name: Champions learnsets vs Showdown master
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: npm run sync:learnsets -- --check
+
       - name: Validation gates (schema, count deltas, bridge coverage, vendor checksums, lint, typecheck, tests, build)
         id: gate
         run: |
           ARGS=""
           if [ -f .cache/ncp-sync/result.json ]; then ARGS="--merge .cache/ncp-sync/result.json"; fi
+          if [ -f .cache/learnsets/result.json ]; then ARGS="$ARGS --merge .cache/learnsets/result.json"; fi
           npm run check:data -- --full $ARGS
       - name: Gate summary
         if: ${{ always() }}

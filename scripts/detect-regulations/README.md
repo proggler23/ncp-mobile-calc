@@ -70,3 +70,11 @@ Warnings never fail the run:
   `--allow-unresolved`, which leaves those entries out of `manual.json`; they stay in the report).
 
 Tests are the colocated `*.test.ts` files; their fixtures are in `__fixtures__/`.
+
+## Champions learnsets (`npm run sync:learnsets`)
+
+`learnsets.ts` / `learnsets-cli.ts` read Showdown's `data/mods/champions/learnsets.ts` (same fetch
+rules: pinned SHA, size cap, text only) and write the newest regulation's `learnsets` delta into
+`manual.json`; `--check` only compares and writes a gate result (`.cache/learnsets/result.json`) that
+the weekly refresh merges into `check:data`. Details and the review steps: docs/MAINTENANCE.md,
+"Champions learnsets".

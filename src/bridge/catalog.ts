@@ -109,13 +109,18 @@ export function movesForSpecies(
   let learnset =
     own(b.data.learnsets, speciesId) ?? (rec?.base ? own(b.data.learnsets, rec.base) : undefined)
   const delta = reg?.record.learnsets
-  if (learnset && delta) {
+  if (delta) {
     const pick = (d: Record<string, string[]> | undefined) =>
       own(d ?? {}, speciesId) ?? (rec?.base ? own(d ?? {}, rec.base) : undefined)
-    const remove = new Set(pick(delta.remove))
-    learnset = [...new Set([...learnset, ...(pick(delta.add) ?? [])])].filter(
-      (id) => !remove.has(id),
-    )
+    const added = pick(delta.add)
+    // A regulation can give a species without a dex learnset (newer than the pinned Showdown
+    // package) its whole movepool through `add`.
+    if (learnset || added) {
+      const remove = new Set(pick(delta.remove))
+      learnset = [...new Set([...(learnset ?? []), ...(added ?? [])])].filter(
+        (id) => !remove.has(id),
+      )
+    }
   }
   const hits: string[] = []
   if (learnset) {

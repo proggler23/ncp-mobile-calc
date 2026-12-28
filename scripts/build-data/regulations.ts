@@ -47,6 +47,8 @@ export interface ManualRegulation {
   removeMoves?: string[]
   /** Changes to the dex learnsets, e.g. {"add": {"charizard": ["slash"]}, "remove": {...}} */
   learnsets?: LearnsetDelta
+  /** Where `learnsets` was generated from (`npm run sync:learnsets` writes it) */
+  learnsetsSource?: string
   /** false: could not be checked against an authoritative public source */
   verified: boolean
   /** Where the data comes from (shown in the gate report / docs, not in the app) */
@@ -86,6 +88,8 @@ export function parseManual(raw: unknown): ManualFile {
       const m = v as Record<string, unknown>
       if (typeof m.verified !== 'boolean') fail(`${where}: "verified" (boolean) is required`)
       if (typeof m.source !== 'string' || !m.source) fail(`${where}: "source" is required`)
+      if (m.learnsetsSource !== undefined && typeof m.learnsetsSource !== 'string')
+        fail(`${where}: "learnsetsSource" must be a string`)
       for (const k of LIST_KEYS) {
         const l = m[k]
         if (l === undefined) continue
@@ -211,10 +215,11 @@ export function applyManual(
       `${what} species`,
     ),
     items: applyList(base?.items, m.items, m.addItems, m.removeItems, known.items, `${what} items`),
+    // a move a regulation teaches through its learnset changes is legal in it
     moves: applyList(
       base?.moves ?? [...known.moves],
       m.moves,
-      m.addMoves,
+      [...(m.addMoves ?? []), ...Object.values(m.learnsets?.add ?? {}).flat()],
       m.removeMoves,
       known.moves,
       `${what} moves`,

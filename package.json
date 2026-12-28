@@ -15,6 +15,7 @@
     "engine:browser-verify": "node scripts/ncp-golden/browser-verify.mjs",
     "format": "prettier --write .",
     "detect:regulations": "tsx scripts/detect-regulations/index.ts",
+    "sync:learnsets": "tsx scripts/detect-regulations/learnsets-cli.ts",
     "build:data": "tsx scripts/build-data/index.ts",
     "typecheck:data": "tsc -p scripts/build-data/tsconfig.json",
     "build:bridge": "tsx scripts/build-bridge/index.ts",

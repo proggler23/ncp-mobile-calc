@@ -53,7 +53,7 @@ cannot be calculated.
 | za | items | 170 | 70 | 96 | 4 | 0 | 249 | 70 | 179 |
 | za | abilities | 0 | 0 | 0 | 0 | 0 | 203 | 0 | 203 |
 | champions | species | 1255 | 375 | 875 | 1 | 4 | 392 | 388 | 4 |
-| champions | moves | 929 | 510 | 379 | 0 | 40 | 511 | 510 | 1 |
+| champions | moves | 929 | 520 | 369 | 0 | 40 | 521 | 520 | 1 |
 | champions | items | 365 | 178 | 181 | 0 | 6 | 178 | 178 | 0 |
 | champions | abilities | 314 | 231 | 81 | 2 | 0 | 234 | 234 | 0 |
 

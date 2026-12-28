@@ -179,6 +179,31 @@ describe('regulation lists of the pickers', () => {
     for (const m of moves('garchomp', 'regmb')) expect(mb.has(m)).toBe(true)
     expect(moveItems('champions', 'garchomp', 'en', 'regmb').reliable).toBe(true)
   })
+
+  it('champions: Reg M-D movepools follow Showdown (signature moves, balance changes)', () => {
+    const pool = (sp: string, reg: string) => moveItems('champions', sp, 'en', reg)
+    const moves = (sp: string, reg: string) => new Set(pool(sp, reg).items.map((m) => m.id))
+    const signature: [string, string][] = [
+      ['heatran', 'magmastorm'],
+      ['latias', 'mistball'],
+      ['latios', 'lusterpurge'],
+      ['regigigas', 'crushgrip'],
+      ['regieleki', 'thundercage'],
+      ['regidrago', 'dragonenergy'],
+      ['porygonz', 'conversion'],
+      ['dondozo', 'orderup'],
+      ['grafaiai', 'doodle'],
+    ]
+    for (const [sp, mv] of signature) expect(moves(sp, 'regmd').has(mv), `${sp} ${mv}`).toBe(true)
+    // M-D balance changes; Reg M-C keeps the older movepool
+    expect(moves('vaporeon', 'regmd').has('playrough')).toBe(true)
+    expect(moves('vaporeon', 'regmc').has('playrough')).toBe(false)
+    // species newer than the pinned Showdown package get their whole movepool from the regulation
+    expect(pool('kecleon', 'regmd').reliable).toBe(true)
+    expect(moves('kecleon', 'regmd').has('fakeout')).toBe(true)
+    // and moves Showdown dropped are gone
+    expect(moves('dondozo', 'regmd').has('fissure')).toBe(false)
+  })
 })
 
 describe('abilities are strictly the species own', () => {

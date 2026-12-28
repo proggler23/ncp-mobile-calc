@@ -12,6 +12,7 @@ job build-and-check  (read-only token)
   build:data --refresh   (ACTIVE_FORMATS only)
   ncp:sync               (only if upstream main moved: re-vendor, bridge, goldens)
   build:bridge
+  sync:learnsets --check (Champions learnsets vs Showdown master; anomaly on drift)
   check:data --full      schema + count deltas + bridge coverage + vendor checksums
                          + lint/typecheck/test/build
   -> artifact: update.patch (allowed paths only) + gate summary
@@ -189,8 +190,8 @@ cannot handle a format, edit by hand:
   `default: true` to it.
 - `manual.json`: an entry under `gens.champions` keyed by the regulation id, with `base` = the
   previous newest regulation, `addSpecies` / `addItems` / `addMoves` / `removeSpecies` /
-  `removeItems`, `learnsets` (restate the base's changes: they are not inherited through `base`),
-  `verified` and `source`.
+  `removeItems`, `learnsets` (not inherited through `base`; generate them with
+  `npm run sync:learnsets`, see "Champions learnsets"), `verified` and `source`.
 - `src/state/genRegulations.ts`: add the same id and labels to the champions list.
 
 `verified: true` only with an authoritative source. When Showdown ships the format, move the
@@ -206,6 +207,35 @@ the official announcement; the entry's `note` says so even though `verified` is 
 `toID`). Stats for December 2026 are expected around 1-2 January 2027, so its "Popular" section and
 its common sets should appear with the first weekly refresh after that (Monday 4 January 2027,
 06:00 UTC), with no config edit. Until then it is pending and has no "Popular" section.
+
+### Champions learnsets
+
+Our Champions dex learnsets come from the pinned pokemon-showdown npm package (Reg M-B era). Later
+regulations change movepools: new species and their signature moves (Reg M-D: Magma Storm, Mist Ball,
+Order Up, ...), and balance updates (e.g. Play Rough for the Eeveelutions). Showdown master's
+`data/mods/champions/learnsets.ts` always describes the current regulation, so the newest regulation's
+`learnsets` delta in `manual.json` is generated from it:
+
+```sh
+npm run sync:learnsets                  # latest Showdown commit; or -- --ref <40-hex sha>
+npm run build:data                      # may pull the new moves into the dex
+npm run build:bridge && npm run build:share-ids
+npm run sync:learnsets -- --check       # must report "pass" now
+npm run check:data -- --full
+```
+
+The script (`scripts/detect-regulations/learnsets-cli.ts`) reads the file as text, adds only moves
+the NCP engine can calculate, removes moves Showdown no longer lists (never for `inherit: true`
+entries), records the Showdown commit in the entry's `learnsetsSource` and leaves species Showdown has
+no learnset for unchanged (listed as a note). Moves a regulation adds to learnsets are legal in it, and
+a species without a dex learnset gets its whole movepool from the regulation's `add` list.
+
+The weekly refresh runs `sync:learnsets -- --check` and reports drift as the anomaly
+`champions-learnsets-drift` (the PR body names the changed moves). It is never applied automatically:
+Showdown may switch master to the next regulation's movepools before that regulation exists here.
+Decide which regulation Showdown now describes; if it is the newest one here, run the commands above
+with the reported `--ref`; if it is a newer one, add that regulation first (regulation watch), then
+sync. Older regulations keep their delta.
 
 ### Other notes
 

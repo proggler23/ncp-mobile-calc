@@ -94,6 +94,10 @@ describe('manual regulations', () => {
     )
     expect(r).toEqual({ species: ['b', 'c'], items: ['x', 'y'], moves: ['m1', 'm2', 'm3'] })
   })
+  it('moves a regulation adds to learnsets are legal in it', () => {
+    const r = applyManual(base, { ...man, learnsets: { add: { a: ['m3'] } } }, k, 't')
+    expect(r.moves).toEqual(['m1', 'm2', 'm3'])
+  })
   it('a full list replaces the base list', () => {
     expect(applyManual(base, { ...man, species: ['c'] }, k, 't').species).toEqual(['c'])
   })
