@@ -163,6 +163,16 @@ export interface SideInput {
   geomancy?: boolean
   /** Commander (Tatsugiri) active. */
   commander?: boolean
+  /**
+   * Doubles: this side's Pokemon is the only target of the opposing spread move (no 0.75x spread
+   * modifier; screens keep their doubles value). NCP "Single Target", gen 4+.
+   */
+  singleTarget?: boolean
+  /**
+   * Gen 10 (Champions): this side's Pokemon has an activated Flash Fire boost, which stays even if
+   * it loses the ability. NCP "Flash Fire Boost".
+   */
+  flashFireBoost?: boolean
 }
 
 export type Weather =

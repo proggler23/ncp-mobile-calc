@@ -40,6 +40,7 @@ import {
   UPSTREAM_REPO,
   VENDOR_DIR,
 } from './config'
+import { analyzeEngineInputs } from './engine-inputs'
 import { analyzeStructure, compareGoldens, planSync, sha256 } from './lib'
 import type { GoldenScenario } from './lib'
 import { applyPatches, listPatches, verifyPatchesApplied } from './patches'
@@ -169,6 +170,22 @@ async function main() {
     unreferenced: structure.unreferenced,
     added: structure.added,
   }
+  // 3b. engine inputs: a new jQuery selector in the engine usually means a new upstream button
+  // that the adapter does not fill yet (see engine-inputs.ts)
+  const inputs = analyzeEngineInputs(
+    Object.fromEntries(
+      vendored
+        .filter((f) => f.endsWith('.js') && existsSync(path.join(work, f)))
+        .map((f) => [f, readFileSync(path.join(work, f), 'utf8')]),
+    ),
+  )
+  reasons.push(...inputs.reasons)
+  metrics.engineInputs = { unknown: inputs.unknown, gone: inputs.gone }
+  if (inputs.gone.length)
+    notes.push(
+      `Engine inputs no longer read by upstream (remove from engine-inputs.ts if intended): ${inputs.gone.join(', ')}`,
+    )
+
   if (structure.missing.length) {
     notes.push('Vendored files are missing upstream: nothing was re-vendored (manual work needed).')
     finish(reasons, notes, metrics)

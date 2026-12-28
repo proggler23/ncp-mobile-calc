@@ -252,6 +252,7 @@ gen(
     ['helping-hand', AS({ helpingHand: true })],
     ['stealth-rock-sr', DS({ stealthRock: true })],
     ['foresight', DS({ foresight: true })],
+    ['single-target', DS({ singleTarget: true })],
   ],
 )
 
@@ -676,6 +677,8 @@ gen(
     ['ruin-all', F({ ruin: { tablets: true, vessel: true, sword: true, beads: true } })],
     ['ruin-tablets-beads', F({ ruin: { tablets: true, beads: true } })],
     ['tatsugiri-commander', AS({ commander: true })],
+    ['single-target', DS({ singleTarget: true })],
+    ['single-target-reflect', DS({ singleTarget: true, reflect: true, lightScreen: true })],
     ['salt-cure', DS({ saltCure: true })],
     ['neutralizing-gas', F({ neutralizingGas: true })],
     ['halfhp-def', D({ percentHP: 50 })],
@@ -815,6 +818,9 @@ gen(
     ['protect-spread', DS({ protect: true })],
     ['steely-spirit', AS({ steelySpirit: true })],
     ['salt-cure', DS({ saltCure: true })],
+    ['single-target', DS({ singleTarget: true })],
+    ['flash-fire-boost', AS({ flashFireBoost: true })],
+    ['flash-fire-boost-def', DS({ flashFireBoost: true })],
     ['no-sps', both(A({ statPoints: {} }), D({ statPoints: {} }))],
     [
       'max-sps',

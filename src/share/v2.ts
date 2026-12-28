@@ -46,11 +46,14 @@ export const V2_AURAS = ['fairy', 'dark', 'break'] as const
 export const V2_RUIN = ['tablets', 'vessel', 'sword', 'beads'] as const
 export const V2_CATEGORY = ['Physical', 'Special', 'Status'] as const
 export const V2_PLEDGE = ['Fire Pledge', 'Grass Pledge', 'Water Pledge'] as const
+// Indices are written with 5 bits: this table is FULL at 32 entries. A new side flag needs a new
+// share format version (or a wider index field).
 export const V2_SIDE_KEYS = [
   'reflect', 'lightScreen', 'auroraVeil', 'helpingHand', 'friendGuard', 'tailwind', 'protect',
   'stealthRock', 'battery', 'powerSpot', 'steelySpirit', 'flowerGift', 'foresight', 'gMaxField',
   'saltCure', 'swamp', 'seaFire', 'charge', 'leechSeed', 'ingrain', 'curse', 'binding', 'aquaRing',
   'nightmare', 'weaknessPolicy', 'evoboost', 'geomancy', 'commander', 'redItem', 'blueItem',
+  'singleTarget', 'flashFireBoost',
 ] as const // prettier-ignore
 const BOOST_KEYS = ['atk', 'def', 'spa', 'spd', 'spe'] as const
 const SPREAD_KEYS = ['hp', 'atk', 'def', 'spa', 'spd', 'spe'] as const

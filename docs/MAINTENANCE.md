@@ -81,6 +81,7 @@ in the NCP sync result, `--base <ref>` to compare against another commit than `H
 | NCP structural change: vendored file removed/renamed upstream, no longer loaded by a page, or a new script that is neither vendored nor on the ignore list (`scripts/ncp-sync/config.ts`) | anomaly |
 | NCP loader failure (bridge build / sandbox cannot evaluate the new scripts), golden capture failure                                                                                       | anomaly |
 | an NCP patch no longer applies to the new upstream                                                                                                                                        | anomaly |
+| the NCP engine reads a form input that is neither filled by the adapter nor ignored, e.g. a new upstream button (`scripts/ncp-sync/engine-inputs.ts`)                                     | anomaly |
 
 Thresholds live in `THRESHOLDS` (`scripts/check-data/gates.ts`). Notes (never affect the status):
 German names that fell back to English, usage stats that were unavailable (committed sets kept),
@@ -398,6 +399,28 @@ Patches are applied in file-name order. `npm run ncp:patches` (also in CI) verif
 is applied to `vendor/ncp`. If a patch stops applying after an upstream change the sync reports an
 anomaly (`ncp-patch-failed`) and leaves the patch unapplied for you to rebase. Goldens are captured
 from the patched copy, so intentional patch behaviour is part of the oracle.
+
+### New upstream options (engine inputs)
+
+The vendored scripts read the original page's form through jQuery (`$("#reflectL")`,
+`.find(".move-bp")`, ...). `src/engine/adapter.ts` fills exactly those inputs; anything it does not
+fill stays unchecked/empty without an error. So a new upstream button (e.g. "Single Target" and
+"Flash Fire Boost", added upstream 2026-12-03) would otherwise go unnoticed. During a sync,
+`scripts/ncp-sync/engine-inputs.ts` extracts every selector of the new engine scripts and compares
+it with two lists in that file: `ADAPTER` (filled by us) and `IGNORED` (output fields, page chrome,
+mechanics-testing tools, ...). Unlisted selectors produce the anomaly `ncp-new-engine-input`, naming
+each selector and the file that reads it in the PR body; selectors no longer read are listed as a
+note. The same check runs as a unit test against `vendor/ncp` (`engine-inputs.test.ts`), so CI on
+the update PR fails until each new input is resolved:
+
+1. Look up the button in the upstream pages (`git grep <id>` in a clone: `index.html`,
+   `za-calc.html`, `lgpe-calc.html`; its `gen-specific gN` / `format-specific` classes tell where it
+   is shown) and in the engine scripts (what it changes).
+2. Implement it: `SideInput`/`PokemonInput` in `src/engine/types.ts`, the adapter mapping (and the
+   same mapping in `scripts/ncp-golden/capture.mjs`), the UI option (`src/state/field.ts`), i18n
+   labels, share keys (`src/share/v2.ts`, append only) and a golden variant in
+   `scripts/ncp-golden/scenarios.mjs`; then move the selector to `ADAPTER`. If it has no calc
+   relevance for us, add it to `IGNORED` with a comment instead.
 
 Adding a new ignored (non-engine) upstream script: extend `IGNORED_REFS` in
 `scripts/ncp-sync/config.ts`. Adding a new vendored script: add it to the hash list in UPSTREAM.md

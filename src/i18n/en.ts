@@ -181,6 +181,8 @@ export const en = {
   'side.evoboost': 'Extreme Evoboost used',
   'side.geomancy': 'Geomancy used',
   'side.commander': 'Commander (Tatsugiri inside)',
+  'side.singleTarget': 'Only target of spread moves',
+  'side.flashFireBoost': 'Flash Fire boost active',
   'side.redItem': 'Link battle red item',
   'side.blueItem': 'Link battle blue item',
 

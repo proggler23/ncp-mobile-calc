@@ -184,6 +184,8 @@ export const de: Dict = {
   'side.evoboost': 'Extrem-Evolutionsschub benutzt',
   'side.geomancy': 'Geomantik benutzt',
   'side.commander': 'Kommandant (Tatsugiri drin)',
+  'side.singleTarget': 'Einziges Ziel von Flächenattacken',
+  'side.flashFireBoost': 'Feuerfänger-Boost aktiv',
   'side.redItem': 'Link-Kampf rotes Item',
   'side.blueItem': 'Link-Kampf blaues Item',
 

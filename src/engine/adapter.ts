@@ -62,6 +62,8 @@ const SIDE_CHECKBOXES: Record<Exclude<keyof SideInput, 'spikes'>, string> = {
   evoboost: 'evo',
   geomancy: 'clang',
   commander: 'tatsu',
+  singleTarget: 'singleTarget',
+  flashFireBoost: 'flashFireChamps',
 }
 
 const WEATHER_ALLOWED = new Set([

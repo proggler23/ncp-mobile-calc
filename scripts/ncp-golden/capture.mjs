@@ -100,6 +100,8 @@ function driver(input) {
     evoboost: 'evo',
     geomancy: 'clang',
     commander: 'tatsu',
+    singleTarget: 'singleTarget',
+    flashFireBoost: 'flashFireChamps',
   }
   const WEATHER_IDS = {
     '': 'clear',

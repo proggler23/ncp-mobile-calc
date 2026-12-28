@@ -423,7 +423,8 @@ describe('v2 malicious input', () => {
       bareSet(w)
     })
     expect((await ok(boost)).warnings).toContainEqual({ key: 'set', detail: 'mine' })
-    // field: weather 15 and terrain 7 (unknown) -> warnings, side index 31 unknown
+    // field: weather 15 and terrain 7 (unknown) -> warnings. Side index 31 is a valid key since
+    // V2_SIDE_KEYS is full (32 entries), so the side part decodes without a warning.
     const field = craft((w) => {
       header(w, 9, [0, 1, 1, 0, 0])
       w.write(15, 4)
@@ -437,7 +438,7 @@ describe('v2 malicious input', () => {
       bareSet(w)
     })
     const r3 = await ok(field)
-    expect(r3.warnings.filter((x) => x.key === 'field')).toHaveLength(3)
+    expect(r3.warnings.filter((x) => x.key === 'field')).toHaveLength(2)
     expect(r3.payload.field.weather).toBeUndefined()
   })
 

@@ -68,6 +68,8 @@ export const SIDE_OPTIONS: readonly SideOption[] = [
   { key: 'evoboost', min: 7, max: 7, group: 'more' },
   { key: 'geomancy', min: 6, max: 7, group: 'more' },
   { key: 'commander', min: 9, doublesOnly: true, needsAbilities: true, group: 'more' },
+  { key: 'singleTarget', min: 4, doublesOnly: true, group: 'common' },
+  { key: 'flashFireBoost', min: 10, group: 'more' },
   { key: 'redItem', min: 9.5, max: 9.5, group: 'more' },
   { key: 'blueItem', min: 9.5, max: 9.5, group: 'more' },
 ]

@@ -9,7 +9,7 @@
 Files under `script_res/` are copied byte-for-byte from the upstream clone, except where a patch in
 `vendor/ncp-patches/` is listed below. Only the data/engine scripts needed for damage computation
 are vendored (list: `scripts/ncp-sync/config.ts`). Not vendored: CSS, images, setdex files,
-select2, jQuery, UI-only scripts (`switch_mode.js`, `sidebars.js`, `statuscalc.js`,
+select2, jQuery, UI-only scripts (`switch_mode.js`, `sidebars.js`, `statuscalc.js`, `user_teams.js`,
 `afd_res/*`), `legacy_scripts/`.
 
 To refresh: `npm run ncp:sync` (see docs/MAINTENANCE.md). It re-vendors the files listed below,

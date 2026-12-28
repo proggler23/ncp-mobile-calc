@@ -21,6 +21,6 @@ export const IGNORED_REFS: RegExp[] = [
   /^https?:\/\//,
   /^jquery[-.\w]*\.js$/,
   /^script_res\/setdex_[\w.-]+\.js$/,
-  /^script_res\/(switch_mode|sidebars|statuscalc|select2\.min)\.js$/,
+  /^script_res\/(switch_mode|sidebars|statuscalc|user_teams|select2\.min)\.js$/,
   /^afd_res\//,
 ]
