@@ -83,6 +83,7 @@ in the NCP sync result, `--base <ref>` to compare against another commit than `H
 | NCP loader failure (bridge build / sandbox cannot evaluate the new scripts), golden capture failure                                                                                       | anomaly |
 | an NCP patch no longer applies to the new upstream                                                                                                                                        | anomaly |
 | the NCP engine reads a form input that is neither filled by the adapter nor ignored, e.g. a new upstream button (`scripts/ncp-sync/engine-inputs.ts`)                                     | anomaly |
+| Showdown master's Champions learnsets differ from the newest regulation's learnset changes, or that check failed (`sync:learnsets --check`)                                               | anomaly |
 
 Thresholds live in `THRESHOLDS` (`scripts/check-data/gates.ts`). Notes (never affect the status):
 German names that fell back to English, usage stats that were unavailable (committed sets kept),
