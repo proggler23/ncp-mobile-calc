@@ -2,8 +2,8 @@
 
 - Repository: https://github.com/nerd-of-now/NCP-VGC-Damage-Calculator
 - Branch: main
-- Commit SHA: 580b90d8b5bfe38040653e643ff1ed9744bdec84 (committer date 2026-12-17)
-- Synced at: 2026-12-21T07:33:07Z
+- Commit SHA: 4128d8851168ed23f299b0e5288452d200ad8513 (committer date 2026-12-24)
+- Synced at: 2026-12-28T15:48:05Z
 - License: MIT (see `LICENSE`, copied unmodified from upstream)
 
 Files under `script_res/` are copied byte-for-byte from the upstream clone, except where a patch in
@@ -33,7 +33,7 @@ rewrites this file, rebuilds the bridge maps and re-captures the golden tests.
 49a48a382cf17765d912bef6731db3aef5905461a9ee48030a2539f355c8fe4f  script_res/move_data.js
 90e978355e20254adac006980e20c9ba0a3d9bd7d1a5866dea76a5439e1bea3d  script_res/move_data_za.js
 7adc03e1df3acc26a1cb790155c2b1983eb2e954b12ad6f793a17cd5ac56f8d3  script_res/nature_data.js
-3a39f22e1ed27a9ec083ecd623f87cdf23036f55287cef48213c7b91c9aa7631  script_res/pokedex.js
+e04d36974a35ed275d1375749bf3ccbf737226147de465727ebedeb10cc17b1b  script_res/pokedex.js
 4e0cfd94e6796c137a9ba6cce28724927c2db37c746136574a86ac24c208a15b  script_res/stat_data.js
 f1fe4ab101d4a7ae13aa2d21658490df0924d1e3bf8ee19c2ea1870bcb36927a  script_res/type_data.js
 ```

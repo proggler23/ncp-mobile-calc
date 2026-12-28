@@ -13288,6 +13288,75 @@ var POKEDEX_SM = $.extend(true, {}, POKEDEX_XY, {
         "ab": "Technician",
     },
     //USUM Pokemon
+    "Raticate-Alola-Totem": {
+        "t1": "Dark",
+        "t2": "Normal",
+        "bs": {
+            "hp": 75,
+            "at": 71,
+            "df": 70,
+            "sa": 40,
+            "sd": 80,
+            "sp": 77
+        },
+        "w": 105.0,
+        "ab": "Thick Fat",
+    },
+    "Marowak-Alola-Totem": {
+        "t1": "Fire",
+        "t2": "Ghost",
+        "bs": {
+            "hp": 60,
+            "at": 80,
+            "df": 110,
+            "sa": 50,
+            "sd": 80,
+            "sp": 45
+        },
+        "w": 98.0,
+        "ab": "Rock Head",
+    },
+    "Gumshoos-Totem": {
+        "t1": "Normal",
+        "bs": {
+            "hp": 88,
+            "at": 110,
+            "df": 60,
+            "sa": 55,
+            "sd": 60,
+            "sp": 45
+        },
+        "w": 60.0,
+        "ab": "Adaptability",
+    },
+    "Vikavolt-Totem": {
+        "t1": "Bug",
+        "t2": "Electric",
+        "bs": {
+            "hp": 77,
+            "at": 70,
+            "df": 90,
+            "sa": 145,
+            "sd": 75,
+            "sp": 43
+        },
+        "ab": "Levitate",
+        "w": 147.5
+    },
+    "Ribombee-Totem": {
+        "t1": "Bug",
+        "t2": "Fairy",
+        "bs": {
+            "hp": 60,
+            "at": 55,
+            "df": 60,
+            "sa": 95,
+            "sd": 70,
+            "sp": 124
+        },
+        "w": 2.0,
+        "ab": "Sweet Veil",
+    },
     "Lycanroc-Dusk": {
         "t1": "Rock",
         "bs": {
@@ -13300,6 +13369,89 @@ var POKEDEX_SM = $.extend(true, {}, POKEDEX_XY, {
         },
         "w": 25.0,
         "ab": "Tough Claws",
+    },
+    "Araquanid-Totem": {
+        "t1": "Water",
+        "t2": "Bug",
+        "bs": {
+            "hp": 68,
+            "at": 70,
+            "df": 92,
+            "sa": 50,
+            "sd": 132,
+            "sp": 42
+        },
+        "ab": "Water Bubble",
+        "w": 217.5,
+    },
+    "Lurantis-Totem": {
+        "t1": "Grass",
+        "bs": {
+            "hp": 70,
+            "at": 105,
+            "df": 90,
+            "sa": 80,
+            "sd": 90,
+            "sp": 45
+        },
+        "w": 58.0,
+        "ab": "Leaf Guard",
+    },
+    "Salazzle-Totem": {
+        "t1": "Poison",
+        "t2": "Fire",
+        "bs": {
+            "hp": 68,
+            "at": 64,
+            "df": 60,
+            "sa": 111,
+            "sd": 60,
+            "sp": 117
+        },
+        "w": 81.0,
+        "ab": "Corrosion",
+    },
+    "Togedemaru-Totem": {
+        "t1": "Electric",
+        "t2": "Steel",
+        "bs": {
+            "hp": 65,
+            "at": 98,
+            "df": 63,
+            "sa": 40,
+            "sd": 73,
+            "sp": 96
+        },
+        "w": 13.0,
+        "ab": "Sturdy",
+    },
+    "Mimikyu-Totem": {
+        "t1": "Ghost",
+        "t2": "Fairy",
+        "bs": {
+            "hp": 55,
+            "at": 90,
+            "df": 80,
+            "sa": 50,
+            "sd": 105,
+            "sp": 96
+        },
+        "w": 2.8,
+        "ab": "Disguise",
+    },
+    "Kommo-o-Totem": {
+        "t1": "Dragon",
+        "t2": "Fighting",
+        "bs": {
+            "hp": 75,
+            "at": 110,
+            "df": 125,
+            "sa": 100,
+            "sd": 105,
+            "sp": 85
+        },
+        "w": 207.5,
+        "ab": "Overcoat",
     },
     "Necrozma-Dusk-Mane": {
         "t1": "Psychic",
@@ -13847,48 +13999,32 @@ var POKEDEX_SS_NATDEX = $.extend(true, {}, POKEDEX_SM, {
         "w": 45.2,
         "ab": "Sniper",
     },
-    "Blipbug": {
-        "t1": "Bug",
+    "Skwovet": {
+        "t1": "Normal",
         "bs": {
-            "hp": 25,
-            "at": 20,
-            "df": 20,
-            "sa": 25,
-            "sd": 45,
-            "sp": 45
+            "hp": 70,
+            "at": 55,
+            "df": 55,
+            "sa": 35,
+            "sd": 35,
+            "sp": 25
         },
-        "w": 8,
-        "ab": "Telepathy",
+        "w": 2.5,
+        "ab": "Cheek Pouch",
         "canEvolve": true,
     },
-    "Dottler": {
-        "t1": "Bug",
-        "t2": "Psychic",
+    "Greedent": {
+        "t1": "Normal",
         "bs": {
-            "hp": 50,
-            "at": 35,
-            "df": 80,
-            "sa": 50,
-            "sd": 90,
-            "sp": 30
+            "hp": 120,
+            "at": 95,
+            "df": 95,
+            "sa": 55,
+            "sd": 75,
+            "sp": 20
         },
-        "w": 19.5,
-        "ab": "Telepathy",
-        "canEvolve": true,
-    },
-    "Orbeetle": {
-        "t1": "Bug",
-        "t2": "Psychic",
-        "bs": {
-            "hp": 60,
-            "at": 45,
-            "df": 110,
-            "sa": 80,
-            "sd": 120,
-            "sp": 90
-        },
-        "w": 40.8,
-        "ab": "Frisk",
+        "w": 6,
+        "ab": "Cheek Pouch",
     },
     "Rookidee": {
         "t1": "Flying",
@@ -13932,32 +14068,48 @@ var POKEDEX_SS_NATDEX = $.extend(true, {}, POKEDEX_SM, {
         "w": 75,
         "ab": "Mirror Armor",
     },
-    "Skwovet": {
-        "t1": "Normal",
+    "Blipbug": {
+        "t1": "Bug",
         "bs": {
-            "hp": 70,
-            "at": 55,
-            "df": 55,
-            "sa": 35,
-            "sd": 35,
-            "sp": 25
+            "hp": 25,
+            "at": 20,
+            "df": 20,
+            "sa": 25,
+            "sd": 45,
+            "sp": 45
         },
-        "w": 2.5,
-        "ab": "Cheek Pouch",
+        "w": 8,
+        "ab": "Telepathy",
         "canEvolve": true,
     },
-    "Greedent": {
-        "t1": "Normal",
+    "Dottler": {
+        "t1": "Bug",
+        "t2": "Psychic",
         "bs": {
-            "hp": 120,
-            "at": 95,
-            "df": 95,
-            "sa": 55,
-            "sd": 75,
-            "sp": 20
+            "hp": 50,
+            "at": 35,
+            "df": 80,
+            "sa": 50,
+            "sd": 90,
+            "sp": 30
         },
-        "w": 6,
-        "ab": "Cheek Pouch",
+        "w": 19.5,
+        "ab": "Telepathy",
+        "canEvolve": true,
+    },
+    "Orbeetle": {
+        "t1": "Bug",
+        "t2": "Psychic",
+        "bs": {
+            "hp": 60,
+            "at": 45,
+            "df": 110,
+            "sa": 80,
+            "sd": 120,
+            "sp": 90
+        },
+        "w": 40.8,
+        "ab": "Frisk",
     },
     "Nickit": {
         "t1": "Dark",
@@ -15192,6 +15344,9 @@ var POKEDEX_SS_NATDEX = $.extend(true, {}, POKEDEX_SM, {
     "Entei": { "ab": "Inner Focus" },
     "Suicune": { "ab": "Inner Focus" },
 });
+
+['Raticate-Alola-Totem', 'Marowak-Alola-Totem', 'Gumshoos-Totem', 'Vikavolt-Totem', 'Ribombee-Totem', 'Araquanid-Totem', 'Lurantis-Totem',
+    'Salazzle-Totem', 'Togedemaru-Totem', 'Mimikyu-Totem', 'Kommo-o-Totem'].forEach(e => delete POKEDEX_SS_NATDEX[e]);
 
 var GMAX_LIST = ['Charizard', 'Butterfree', 'Pikachu', 'Meowth', 'Machamp', 'Gengar', 'Kingler', 'Lapras', 'Eevee', 'Snorlax',
     'Garbodor', 'Melmetal', 'Corviknight', 'Orbeetle', 'Drednaw', 'Coalossal', 'Flapple', 'Appletun', 'Sandaconda', 'Toxtricity', 'Toxtricity-Low-Key',
