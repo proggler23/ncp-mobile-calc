@@ -232,6 +232,42 @@ describe('display names and pickers', () => {
     expect(m.has('struggle')).toBe(false)
     expect(m.has('chatter')).toBe(false)
   })
+
+  it('a Mega Evolution uses the movepool of the form it Mega Evolves from (Champions)', () => {
+    // Megas have no learnset of their own (Showdown's champions learnsets have no Mega entries;
+    // Serebii's Champions Pokédex lists one move table per species, shared with the Mega).
+    for (const [mega, base] of [
+      ['heatranmega', 'heatran'],
+      ['latiasmega', 'latias'],
+      ['latiosmega', 'latios'],
+      ['tatsugiricurlymega', 'tatsugiri'],
+      ['baxcaliburmega', 'baxcalibur'],
+      ['golisopodmega', 'golisopod'],
+      ['salamencemega', 'salamence'],
+      ['absolmegaz', 'absol'],
+      ['garchompmegaz', 'garchomp'],
+      ['lucariomegaz', 'lucario'],
+    ] as const) {
+      const m = movesForSpecies('champions', mega, { regulation: 'regmd' })
+      expect(m.learnsetReliable, mega).toBe(true)
+      expect(m.moveIds, mega).toEqual(
+        movesForSpecies('champions', base, { regulation: 'regmd' }).moveIds,
+      )
+    }
+    // Heatran's Reg M-D movepool: the 58 moves of https://www.serebii.net/pokedex-champions/heatran/
+    const heatran = movesForSpecies('champions', 'heatranmega', { regulation: 'regmd' }).moveIds
+    expect(heatran).toHaveLength(58)
+    for (const id of [
+      'magmastorm',
+      'hardpress',
+      'heatwave',
+      'earthpower',
+      'uproar',
+      'selfdestruct',
+    ])
+      expect(heatran, id).toContain(id)
+    expect(heatran).not.toContain('spore')
+  })
 })
 
 describe('auto helpers', () => {
