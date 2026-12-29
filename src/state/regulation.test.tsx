@@ -413,12 +413,13 @@ describe('regulation selection and persistence', () => {
     await setGen('gsc')
     expect(store.get().regulation).toBe(NO_REGULATION) // gens without regulations: No filter only
     expect(regulationChoices('gsc')).toEqual([NO_REGULATION])
-    await waitFor(async () =>
-      expect((await (await getRepository()).getSettings()).regulations).toEqual({
-        champions: 'regmb',
-        sv: 'regg',
-      }),
-    )
+    // wait for every queued write, including setGen's `gen: 'gsc'`: finishing after the
+    // setSettings below, it would boot the next session in GSC (regulation "none")
+    await waitFor(async () => {
+      const saved = await (await getRepository()).getSettings()
+      expect(saved.gen).toBe('gsc')
+      expect(saved.regulations).toEqual({ champions: 'regmb', sv: 'regg' })
+    })
     // a new session restores both
     resetStore()
     await (await getRepository()).setSettings({ gen: 'champions' })
