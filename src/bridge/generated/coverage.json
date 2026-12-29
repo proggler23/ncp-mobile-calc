@@ -361,10 +361,9 @@
   "species": {
    "ncpOnly": [
     "Aegislash-Shield",
-    "Minior-Down",
     "Minior-Up",
     "Pikachu-Cap",
-    "Wishiwashi-Solo"
+    "Wishiwashi-School"
    ],
    "sdOnly": []
   },
@@ -825,10 +824,9 @@
   "species": {
    "ncpOnly": [
     "Aegislash-Shield",
-    "Minior-Down",
     "Minior-Up",
     "Pikachu-Cap",
-    "Wishiwashi-Solo"
+    "Wishiwashi-School"
    ],
    "sdOnly": []
   },
@@ -1061,10 +1059,9 @@
   "species": {
    "ncpOnly": [
     "Aegislash-Shield",
-    "Minior-Down",
     "Minior-Up",
     "Pikachu-Cap",
-    "Wishiwashi-Solo"
+    "Wishiwashi-School"
    ],
    "sdOnly": []
   },
@@ -1203,8 +1200,7 @@
     "Aegislash-Shield"
    ],
    "sdOnly": [
-    "Klefki",
-    "Slowpoke-Galar"
+    "Klefki"
    ]
   },
   "moves": {
@@ -1615,15 +1611,13 @@
   "species": {
    "ncpOnly": [
     "Aegislash-Shield",
-    "Minior-Down",
     "Minior-Up",
     "Pikachu-Cap",
-    "Wishiwashi-Solo"
+    "Wishiwashi-School"
    ],
    "sdOnly": [
     "Cramorant-Gorging",
     "Cramorant-Gulping",
-    "Minior-Meteor",
     "Ogerpon-Teal-Tera"
    ]
   },

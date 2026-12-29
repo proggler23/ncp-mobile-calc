@@ -73,6 +73,7 @@ export function analyzeStructure(input: StructureInput): StructureReport {
   const ignored = input.ignored ?? IGNORED_REFS
   const reasons: Reason[] = []
   const referenced = new Set<string>()
+  const loaded = new Set<string>()
   for (const [page, html] of Object.entries(input.pages)) {
     if (html === null) {
       reasons.push({
@@ -83,12 +84,14 @@ export function analyzeStructure(input: StructureInput): StructureReport {
       continue
     }
     for (const ref of extractScriptRefs(html)) {
+      loaded.add(ref)
       if (!ignored.some((re) => re.test(ref))) referenced.add(ref)
     }
   }
   const vendored = new Set(input.vendored)
   const missing = input.vendored.filter((v) => !input.exists(v))
-  const unreferenced = input.vendored.filter((v) => input.exists(v) && !referenced.has(v))
+  // a vendored file on the ignore list (data only, e.g. setdex_ncp-g10.js) still counts as loaded
+  const unreferenced = input.vendored.filter((v) => input.exists(v) && !loaded.has(v))
   const added = [...referenced].filter((r) => !vendored.has(r))
 
   for (const m of missing) {

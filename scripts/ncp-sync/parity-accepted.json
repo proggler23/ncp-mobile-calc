@@ -1,13 +1,53 @@
 {
+  "adv:move:frustration:bp": {
+    "ncp": "Frustration: 102",
+    "ours": "0",
+    "reason": "Variable power (friendship): NCP stores its maximum (102) as the default, our dex 0 (variable). Not a difference in calculation."
+  },
+  "adv:move:return:bp": {
+    "ncp": "Return: 102",
+    "ours": "0",
+    "reason": "Variable power (friendship): NCP stores its maximum (102) as the default, our dex 0 (variable). Not a difference in calculation."
+  },
   "adv:move:rollingkick:type": {
     "ncp": "Rolling Kick: Normal",
     "ours": "Fighting",
     "reason": "Upstream data bug: NCP types Rolling Kick as Normal (move_data.js); it is Fighting in every generation. Affects NCP's (and so our) damage; report upstream, do not patch locally."
   },
+  "bw:move:beatup:bp": {
+    "ncp": "Beat Up: 14",
+    "ours": "0",
+    "reason": "Variable power (per party member's Attack): NCP stores a default per hit, our dex 0 (variable). Not a difference in calculation."
+  },
+  "bw:move:frustration:bp": {
+    "ncp": "Frustration: 102",
+    "ours": "0",
+    "reason": "Variable power (friendship): NCP stores its maximum (102) as the default, our dex 0 (variable). Not a difference in calculation."
+  },
+  "bw:move:punishment:bp": {
+    "ncp": "Punishment: 60",
+    "ours": "0",
+    "reason": "Variable power (target's stat boosts): NCP stores the base 60, our dex 0 (variable). Not a difference in calculation."
+  },
+  "bw:move:return:bp": {
+    "ncp": "Return: 102",
+    "ours": "0",
+    "reason": "Variable power (friendship): NCP stores its maximum (102) as the default, our dex 0 (variable). Not a difference in calculation."
+  },
   "bw:move:rollingkick:type": {
     "ncp": "Rolling Kick: Normal",
     "ours": "Fighting",
     "reason": "Upstream data bug: NCP types Rolling Kick as Normal (move_data.js); it is Fighting in every generation. Affects NCP's (and so our) damage; report upstream, do not patch locally."
+  },
+  "bw:move:trumpcard:bp": {
+    "ncp": "Trump Card: 40",
+    "ours": "0",
+    "reason": "Variable power (remaining PP): NCP stores the base 40, our dex 0 (variable). Not a difference in calculation."
+  },
+  "champions:move:beatup:bp": {
+    "ncp": "Beat Up: 14",
+    "ours": "0",
+    "reason": "Variable power (per party member's Attack): NCP stores a default per hit, our dex 0 (variable). Not a difference in calculation."
   },
   "champions:move:meteorassault:bp": {
     "ncp": "Meteor Assault: 170",
@@ -29,10 +69,40 @@
     "ours": "species not in the app",
     "reason": "Tatsugiri-Droopy / -Stretchy are not in our Champions dex (Showdown flags them non-standard there, NCP lists them); only the Curly form and Mega Tatsugiri are selectable."
   },
+  "dpp:move:frustration:bp": {
+    "ncp": "Frustration: 102",
+    "ours": "0",
+    "reason": "Variable power (friendship): NCP stores its maximum (102) as the default, our dex 0 (variable). Not a difference in calculation."
+  },
+  "dpp:move:punishment:bp": {
+    "ncp": "Punishment: 60",
+    "ours": "0",
+    "reason": "Variable power (target's stat boosts): NCP stores the base 60, our dex 0 (variable). Not a difference in calculation."
+  },
+  "dpp:move:return:bp": {
+    "ncp": "Return: 102",
+    "ours": "0",
+    "reason": "Variable power (friendship): NCP stores its maximum (102) as the default, our dex 0 (variable). Not a difference in calculation."
+  },
   "dpp:move:rollingkick:type": {
     "ncp": "Rolling Kick: Normal",
     "ours": "Fighting",
     "reason": "Upstream data bug: NCP types Rolling Kick as Normal (move_data.js); it is Fighting in every generation. Affects NCP's (and so our) damage; report upstream, do not patch locally."
+  },
+  "dpp:move:trumpcard:bp": {
+    "ncp": "Trump Card: 40",
+    "ours": "0",
+    "reason": "Variable power (remaining PP): NCP stores the base 40, our dex 0 (variable). Not a difference in calculation."
+  },
+  "gsc:move:frustration:bp": {
+    "ncp": "Frustration: 102",
+    "ours": "0",
+    "reason": "Variable power (friendship): NCP stores its maximum (102) as the default, our dex 0 (variable). Not a difference in calculation."
+  },
+  "gsc:move:return:bp": {
+    "ncp": "Return: 102",
+    "ours": "0",
+    "reason": "Variable power (friendship): NCP stores its maximum (102) as the default, our dex 0 (variable). Not a difference in calculation."
   },
   "gsc:move:rollingkick:type": {
     "ncp": "Rolling Kick: Normal",
@@ -54,20 +124,40 @@
     "ours": "Fighting",
     "reason": "Upstream data bug: NCP types Rolling Kick as Normal (move_data.js); it is Fighting in every generation. Affects NCP's (and so our) damage; report upstream, do not patch locally."
   },
+  "sm:move:beatup:bp": {
+    "ncp": "Beat Up: 14",
+    "ours": "0",
+    "reason": "Variable power (per party member's Attack): NCP stores a default per hit, our dex 0 (variable). Not a difference in calculation."
+  },
+  "sm:move:frustration:bp": {
+    "ncp": "Frustration: 102",
+    "ours": "0",
+    "reason": "Variable power (friendship): NCP stores its maximum (102) as the default, our dex 0 (variable). Not a difference in calculation."
+  },
+  "sm:move:punishment:bp": {
+    "ncp": "Punishment: 60",
+    "ours": "0",
+    "reason": "Variable power (target's stat boosts): NCP stores the base 60, our dex 0 (variable). Not a difference in calculation."
+  },
+  "sm:move:return:bp": {
+    "ncp": "Return: 102",
+    "ours": "0",
+    "reason": "Variable power (friendship): NCP stores its maximum (102) as the default, our dex 0 (variable). Not a difference in calculation."
+  },
   "sm:move:rollingkick:type": {
     "ncp": "Rolling Kick: Normal",
     "ours": "Fighting",
     "reason": "Upstream data bug: NCP types Rolling Kick as Normal (move_data.js); it is Fighting in every generation. Affects NCP's (and so our) damage; report upstream, do not patch locally."
   },
-  "sm:species:minior:stats": {
-    "ncp": "Minior: 60/60/100/60/100/60",
-    "ours": "60/100/60/100/60/120",
-    "reason": "NCP's default \"Minior\" entry is the Meteor form (shields up, how it enters battle); Showdown's \"minior\" is the Core form. Our UI shows Core stats, the calculation uses Meteor (as NCP)."
+  "sm:move:trumpcard:bp": {
+    "ncp": "Trump Card: 40",
+    "ours": "0",
+    "reason": "Variable power (remaining PP): NCP stores the base 40, our dex 0 (variable). Not a difference in calculation."
   },
-  "sm:species:wishiwashi:stats": {
-    "ncp": "Wishiwashi: 45/140/130/140/135/30",
-    "ours": "45/20/20/25/25/40",
-    "reason": "NCP's default \"Wishiwashi\" entry is the School form (how it battles from level 20 above 25% HP); Showdown's \"wishiwashi\" is Solo. Our UI shows Solo stats, the calculation uses School (as NCP)."
+  "sv:move:beatup:bp": {
+    "ncp": "Beat Up: 14",
+    "ours": "0",
+    "reason": "Variable power (per party member's Attack): NCP stores a default per hit, our dex 0 (variable). Not a difference in calculation."
   },
   "sv:set:Scovillain": {
     "ncp": "Pollen Puff",
@@ -84,25 +174,45 @@
     "ours": "not selectable",
     "reason": "Showdown's Scarlet/Violet learnset has no Recover for Vaporeon; the NCP set appears to use a move it cannot learn in S/V."
   },
-  "sv:species:minior:stats": {
-    "ncp": "Minior: 60/60/100/60/100/60",
-    "ours": "60/100/60/100/60/120",
-    "reason": "NCP's default \"Minior\" entry is the Meteor form (shields up, how it enters battle); Showdown's \"minior\" is the Core form. Our UI shows Core stats, the calculation uses Meteor (as NCP)."
-  },
   "sv:species:zoruahisui:stats": {
     "ncp": "Zorua-Hisui: 40/60/40/80/40/70",
     "ours": "35/60/40/85/40/70",
     "reason": "Upstream data bug: Hisuian Zorua is 35/60/40/85/40/70; NCP has 40/60/40/80/40/70, so NCP's (and our) damage differs from the game; report upstream."
   },
-  "swsh:species:wishiwashi:stats": {
-    "ncp": "Wishiwashi: 45/140/130/140/135/30",
-    "ours": "45/20/20/25/25/40",
-    "reason": "NCP's default \"Wishiwashi\" entry is the School form (how it battles from level 20 above 25% HP); Showdown's \"wishiwashi\" is Solo. Our UI shows Solo stats, the calculation uses School (as NCP)."
+  "swsh:move:beatup:bp": {
+    "ncp": "Beat Up: 14",
+    "ours": "0",
+    "reason": "Variable power (per party member's Attack): NCP stores a default per hit, our dex 0 (variable). Not a difference in calculation."
+  },
+  "xy:move:beatup:bp": {
+    "ncp": "Beat Up: 14",
+    "ours": "0",
+    "reason": "Variable power (per party member's Attack): NCP stores a default per hit, our dex 0 (variable). Not a difference in calculation."
+  },
+  "xy:move:frustration:bp": {
+    "ncp": "Frustration: 102",
+    "ours": "0",
+    "reason": "Variable power (friendship): NCP stores its maximum (102) as the default, our dex 0 (variable). Not a difference in calculation."
+  },
+  "xy:move:punishment:bp": {
+    "ncp": "Punishment: 60",
+    "ours": "0",
+    "reason": "Variable power (target's stat boosts): NCP stores the base 60, our dex 0 (variable). Not a difference in calculation."
+  },
+  "xy:move:return:bp": {
+    "ncp": "Return: 102",
+    "ours": "0",
+    "reason": "Variable power (friendship): NCP stores its maximum (102) as the default, our dex 0 (variable). Not a difference in calculation."
   },
   "xy:move:rollingkick:type": {
     "ncp": "Rolling Kick: Normal",
     "ours": "Fighting",
     "reason": "Upstream data bug: NCP types Rolling Kick as Normal (move_data.js); it is Fighting in every generation. Affects NCP's (and so our) damage; report upstream, do not patch locally."
+  },
+  "xy:move:trumpcard:bp": {
+    "ncp": "Trump Card: 40",
+    "ours": "0",
+    "reason": "Variable power (remaining PP): NCP stores the base 40, our dex 0 (variable). Not a difference in calculation."
   },
   "za:move:aquajet:bp": {
     "ncp": "Aqua Jet: 30",
@@ -118,6 +228,11 @@
     "ncp": "Bullet Seed: 15",
     "ours": "25",
     "reason": "Legends Z-A change in NCP that our Z-A dex lacks: it comes from Showdown's gen9legends mod, which inherits Scarlet/Violet move and species data (known gap, see the za dex meta). Display only: damage uses NCP's value."
+  },
+  "za:move:darkvoid:bp": {
+    "ncp": "Dark Void: 60",
+    "ours": "0",
+    "reason": "Legends Z-A change in NCP (no OHKO / damaging Dark Void in Z-A) that our Z-A dex lacks: it comes from Showdown's gen9legends mod, which inherits Scarlet/Violet move data (known gap). Display only: damage uses NCP's value."
   },
   "za:move:darkvoid:category": {
     "ncp": "Dark Void: Special",
@@ -143,6 +258,11 @@
     "ncp": "Fire Spin: 20",
     "ours": "35",
     "reason": "Legends Z-A change in NCP that our Z-A dex lacks: it comes from Showdown's gen9legends mod, which inherits Scarlet/Violet move and species data (known gap, see the za dex meta). Display only: damage uses NCP's value."
+  },
+  "za:move:fissure:bp": {
+    "ncp": "Fissure: 250",
+    "ours": "0",
+    "reason": "Legends Z-A change in NCP (no OHKO / damaging Dark Void in Z-A) that our Z-A dex lacks: it comes from Showdown's gen9legends mod, which inherits Scarlet/Violet move data (known gap). Display only: damage uses NCP's value."
   },
   "za:move:frostbreath:bp": {
     "ncp": "Frost Breath: 65",
@@ -198,6 +318,11 @@
     "ncp": "Seed Bomb: 35",
     "ours": "80",
     "reason": "Legends Z-A change in NCP that our Z-A dex lacks: it comes from Showdown's gen9legends mod, which inherits Scarlet/Violet move and species data (known gap, see the za dex meta). Display only: damage uses NCP's value."
+  },
+  "za:move:sheercold:bp": {
+    "ncp": "Sheer Cold: 150",
+    "ours": "0",
+    "reason": "Legends Z-A change in NCP (no OHKO / damaging Dark Void in Z-A) that our Z-A dex lacks: it comes from Showdown's gen9legends mod, which inherits Scarlet/Violet move data (known gap). Display only: damage uses NCP's value."
   },
   "za:move:trailblaze:bp": {
     "ncp": "Trailblaze: 40",

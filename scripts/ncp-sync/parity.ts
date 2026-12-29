@@ -37,9 +37,6 @@ export interface Accepted {
 }
 export type AcceptedFile = Record<string, Accepted>
 
-/** Species NCP folds into one entry and re-types at runtime (see build-bridge RETYPED). */
-const RETYPED = new Set(['arceus', 'silvally', 'castform'])
-
 const skip = (flags: number) => (flags & (FLAG_FOREIGN | FLAG_NCP_ONLY)) !== 0
 
 /** Values of all mapped species and moves of one generation. */
@@ -59,9 +56,8 @@ export function valueDiffs(
     const n = table(flags).pokedex[name]
     if (skip(flags) || !o || !n) continue
     const types = [n.t1, n.t2].filter(Boolean).join('/')
-    // Arceus / Silvally / Castform formes share one NCP entry that the engine re-types
-    const retyped = flags & FLAG_ALIAS && RETYPED.has(o.base ?? '')
-    if (!retyped && types !== o.types.join('/'))
+    // folded formes (Arceus-Fire, ...): the adapter passes our types to the engine
+    if (!(flags & FLAG_ALIAS) && types !== o.types.join('/'))
       out.push({
         key: `${gen}:species:${id}:types`,
         ncp: `${name}: ${types}`,
@@ -71,7 +67,7 @@ export function valueDiffs(
     // Gen 1 has one Special stat (`sl`)
     const g1 = engineGen === 1
     const ncpStats = [b.hp, b.at, b.df, g1 ? b.sl : b.sa, g1 ? b.sl : b.sd, b.sp] as number[]
-    // Gen 1: one Special stat (our SpD there comes from a later generation)
+    // Gen 1: one Special stat (our dex mirrors it into SpA and SpD)
     const pick = (bs: number[]) => (engineGen === 1 ? [...bs.slice(0, 4), bs[5]] : bs).join('/')
     if (pick(ncpStats) !== pick(o.bs))
       out.push({
@@ -95,10 +91,11 @@ export function valueDiffs(
         ncp: `${name}: ${n.category}`,
         ours: o.category,
       })
-    // 0 / 1 on either side: variable or fixed damage (Low Kick, Seismic Toss, Z / Max moves whose
-    // power comes from the base move), stored as placeholders
+    // NCP 0 / 1: variable or fixed damage (Low Kick, Seismic Toss) or Z / Max moves whose power
+    // comes from the base move. Ours 0 / 1 with a real NCP power is reported (accept variable
+    // moves like Return explicitly)
     const bp = n.bp ?? 0
-    if (bp > 1 && o.bp > 1 && bp !== o.bp)
+    if (bp > 1 && bp !== o.bp)
       out.push({ key: `${gen}:move:${id}:bp`, ncp: `${name}: ${bp}`, ours: String(o.bp) })
   }
   return out

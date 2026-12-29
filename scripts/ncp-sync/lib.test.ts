@@ -85,6 +85,20 @@ describe('analyzeStructure', () => {
   it('reports nothing for an unchanged structure (ignored UI scripts are fine)', () => {
     expect(analyzeStructure(base).reasons).toEqual([])
   })
+  it('a vendored data file on the ignore list counts as loaded (setdex_ncp-g10.js)', () => {
+    const r = analyzeStructure({
+      ...base,
+      vendored: [...vendored, 'script_res/setdex_smogon.js'],
+    })
+    expect(r.reasons).toEqual([])
+    expect(r.unreferenced).toEqual([])
+    // ... and is flagged once no page loads it any more
+    const gone = analyzeStructure({
+      ...base,
+      vendored: [...vendored, 'script_res/setdex_gone.js'],
+    })
+    expect(gone.unreferenced).toEqual(['script_res/setdex_gone.js'])
+  })
   it('flags a removed vendored file and guesses renames', () => {
     const r = analyzeStructure({
       ...base,

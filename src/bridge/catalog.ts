@@ -121,6 +121,10 @@ export function movesForSpecies(
   const rec = b.data.species.find((r) => r.id === speciesId)
   let learnset =
     own(b.data.learnsets, speciesId) ?? (rec?.base ? own(b.data.learnsets, rec.base) : undefined)
+  // Smeargle: Sketch copies any move that some species of the generation can use (NCP's sets use
+  // e.g. Follow Me, Decorate); the moves Sketch cannot copy stay out. Before the regulation's
+  // learnset changes, so their removals still apply.
+  if (learnset?.includes('sketch')) learnset = [...new Set([...learnset, ...sketchable(gen)])]
   const delta = reg?.record.learnsets
   if (delta) {
     const pick = (d: Record<string, string[]> | undefined) =>
@@ -135,9 +139,6 @@ export function movesForSpecies(
       )
     }
   }
-  // Smeargle: Sketch copies any move that some species of the generation can use (NCP's sets use
-  // e.g. Follow Me, Decorate); the moves Sketch cannot copy stay out
-  if (learnset?.includes('sketch')) learnset = [...new Set([...learnset, ...sketchable(gen)])]
   const hits: string[] = []
   if (learnset) {
     for (const id of learnset) if (knownSet.has(id)) hits.push(id)

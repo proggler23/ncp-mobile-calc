@@ -32,7 +32,7 @@ cannot be calculated.
 | xy | moves | 628 | 627 | 1 | 0 | 0 | 634 | 627 | 7 |
 | xy | items | 238 | 236 | 0 | 2 | 0 | 284 | 236 | 48 |
 | xy | abilities | 191 | 191 | 0 | 0 | 0 | 191 | 191 | 0 |
-| sm | species | 932 | 927 | 0 | 5 | 0 | 984 | 984 | 0 |
+| sm | species | 932 | 928 | 0 | 4 | 0 | 984 | 984 | 0 |
 | sm | moves | 719 | 718 | 1 | 0 | 0 | 725 | 718 | 7 |
 | sm | items | 297 | 282 | 13 | 2 | 0 | 339 | 282 | 57 |
 | sm | abilities | 233 | 233 | 0 | 0 | 0 | 233 | 233 | 0 |
@@ -40,19 +40,19 @@ cannot be calculated.
 | lgpe | moves | 225 | 222 | 1 | 2 | 0 | 224 | 222 | 2 |
 | lgpe | items | 0 | 0 | 0 | 0 | 0 | 339 | 0 | 339 |
 | lgpe | abilities | 0 | 0 | 0 | 0 | 0 | 1 | 0 | 1 |
-| swsh | species | 1041 | 732 | 304 | 5 | 0 | 805 | 805 | 0 |
+| swsh | species | 1041 | 732 | 305 | 4 | 0 | 805 | 805 | 0 |
 | swsh | moves | 835 | 659 | 143 | 33 | 0 | 665 | 659 | 6 |
 | swsh | items | 306 | 187 | 117 | 2 | 0 | 354 | 187 | 167 |
 | swsh | abilities | 266 | 266 | 0 | 0 | 0 | 267 | 267 | 0 |
-| sv | species | 1209 | 832 | 372 | 3 | 2 | 876 | 876 | 0 |
+| sv | species | 1209 | 833 | 372 | 2 | 2 | 876 | 876 | 0 |
 | sv | moves | 928 | 681 | 208 | 0 | 39 | 685 | 681 | 4 |
 | sv | items | 320 | 182 | 136 | 2 | 0 | 249 | 182 | 67 |
 | sv | abilities | 306 | 306 | 0 | 0 | 0 | 310 | 310 | 0 |
-| za | species | 501 | 499 | 1 | 1 | 0 | 513 | 511 | 2 |
+| za | species | 501 | 499 | 1 | 1 | 0 | 513 | 512 | 1 |
 | za | moves | 340 | 312 | 27 | 1 | 0 | 312 | 312 | 0 |
 | za | items | 170 | 70 | 96 | 4 | 0 | 249 | 70 | 179 |
 | za | abilities | 0 | 0 | 0 | 0 | 0 | 203 | 0 | 203 |
-| champions | species | 1255 | 379 | 871 | 1 | 4 | 396 | 392 | 4 |
+| champions | species | 1255 | 380 | 871 | 1 | 3 | 396 | 393 | 3 |
 | champions | moves | 929 | 520 | 369 | 0 | 40 | 521 | 520 | 1 |
 | champions | items | 365 | 178 | 181 | 0 | 6 | 178 | 178 | 0 |
 | champions | abilities | 314 | 231 | 81 | 2 | 0 | 234 | 234 | 0 |
@@ -265,7 +265,7 @@ Showdown-only (0): -
 
 ### species
 
-NCP-only, default dex (5): Aegislash-Shield, Pikachu-Cap, Wishiwashi-Solo, Minior-Up, Minior-Down
+NCP-only, default dex (4): Aegislash-Shield, Pikachu-Cap, Wishiwashi-School, Minior-Up
 
 NCP-only, National Dex only (0): -
 
@@ -333,7 +333,7 @@ Showdown-only (1): No Ability
 
 ### species
 
-NCP-only, default dex (5): Aegislash-Shield, Pikachu-Cap, Wishiwashi-Solo, Minior-Up, Minior-Down
+NCP-only, default dex (4): Aegislash-Shield, Pikachu-Cap, Wishiwashi-School, Minior-Up
 
 NCP-only, National Dex only (0): -
 
@@ -367,9 +367,9 @@ Showdown-only (0): -
 
 ### species
 
-NCP-only, default dex (3): Pikachu-Cap, Minior-Up, Minior-Down
+NCP-only, default dex (2): Pikachu-Cap, Minior-Up
 
-NCP-only, National Dex only (2): Aegislash-Shield, Wishiwashi-Solo
+NCP-only, National Dex only (2): Aegislash-Shield, Wishiwashi-School
 
 Showdown-only (0): -
 
@@ -405,7 +405,7 @@ NCP-only, default dex (1): Aegislash-Shield
 
 NCP-only, National Dex only (0): -
 
-Showdown-only (2): Klefki, Slowpoke-Galar
+Showdown-only (1): Klefki
 
 ### moves
 
@@ -437,9 +437,9 @@ Showdown-only (203): Adaptability, Aerilate, Aftermath, Air Lock, Analytic, Ange
 
 NCP-only, default dex (1): Aegislash-Shield
 
-NCP-only, National Dex only (4): Pikachu-Cap, Wishiwashi-Solo, Minior-Up, Minior-Down
+NCP-only, National Dex only (3): Pikachu-Cap, Wishiwashi-School, Minior-Up
 
-Showdown-only (4): Cramorant-Gorging, Cramorant-Gulping, Minior-Meteor, Ogerpon-Teal-Tera
+Showdown-only (3): Cramorant-Gorging, Cramorant-Gulping, Ogerpon-Teal-Tera
 
 ### moves
 

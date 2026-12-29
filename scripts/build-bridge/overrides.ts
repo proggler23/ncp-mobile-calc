@@ -19,6 +19,12 @@ export const SPECIES_OVERRIDES: Record<string, string> = {
   'Mega Meowstic': 'meowsticmmega',
   'Tatsugiri-Curly': 'tatsugiri',
   'Mega Tatsugiri': 'tatsugiricurlymega',
+  // Showdown's base ids are the Solo / Core forms; NCP's plain "Wishiwashi" / "Minior" entries are
+  // School / Meteor (stats differ, so the plain names must not match them)
+  Wishiwashi: 'wishiwashischool',
+  'Wishiwashi-Solo': 'wishiwashi',
+  'Minior-Down': 'minior',
+  Minior: 'miniormeteor',
 }
 
 export const MOVE_OVERRIDES: Record<string, string> = {}

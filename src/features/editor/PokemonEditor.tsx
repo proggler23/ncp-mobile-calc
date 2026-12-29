@@ -164,7 +164,9 @@ export function PokemonEditor({
     meta.engineGen <= 2 && s === 'spa' ? t('stat.sp') : statLabel(s)
 
   // Formes are offered only when legal in the regulation (strict, like the species picker).
-  const formeLegal = (id: string) => bridge.isSpeciesLegal(gen, regulation, id)
+  // ... and when the engine knows them (e.g. NCP has no Mega Pinsir in Let's Go)
+  const formeLegal = (id: string) =>
+    bridge.isSpeciesLegal(gen, regulation, id) && bridge.ncpName(gen, 'species', id) !== undefined
   const megaForms = (rec?.formes ?? [])
     .map((id) => speciesRecord(gen, id))
     .filter((r) => r?.isMega && formeLegal(r.id))

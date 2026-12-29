@@ -469,9 +469,11 @@ data only) are the only upstream statement about movepools.
 `scripts/ncp-sync/parity.ts` compares, for every generation, the types and base stats of every
 mapped species and the type, category and power of every mapped move with NCP's tables, and checks
 that every move of NCP's S/V and Champions sets is selectable for that species in our app (in any
-regulation, using the app's own `movesForSpecies`). Not differences: placeholder power (0/1:
+regulation, using the app's own `movesForSpecies`). Not differences: NCP's placeholder power (0/1:
 variable or fixed damage, Z/Max moves), the typeless generic Hidden Power, categories before gen 4,
-the single gen 1 Special stat, and Arceus/Silvally/Castform formes (NCP re-types them). Every
+the single gen 1 Special stat, and the types of folded formes (Arceus-Fire, Galarian Slowpoke in
+Z-A, ...: the adapter passes our types to the engine). Variable-power moves our dex stores as 0
+(Return, Beat Up) are accepted entries. Every
 remaining difference must be listed with a reason in `scripts/ncp-sync/parity-accepted.json`; the
 test `parity.test.ts` fails in CI otherwise. In the weekly gate (`check:data`, step 3b) the same
 test runs with `NCP_PARITY_RESULT=<file>` and reports instead of failing: anomaly `ncp-parity`
@@ -480,9 +482,10 @@ test runs with `NCP_PARITY_RESULT=<file>` and reports instead of failing: anomal
 On an `ncp-parity` anomaly, for each difference:
 
 1. Our bug (wrong bridge mapping, missing form, movepool too small): fix it. The bridge only folds
-   a form into another NCP entry when its stats and types match that entry
-   (`sameBattleData` in `scripts/build-bridge/index.ts`); shared entries go in `SPECIES_ALIASES`
-   (`scripts/build-bridge/overrides.ts`).
+   a form into another NCP entry when its base stats match that entry (`sameBattleData` in
+   `scripts/build-bridge/index.ts`); shared entries go in `SPECIES_ALIASES`, name mismatches in
+   `SPECIES_OVERRIDES` (`scripts/build-bridge/overrides.ts`; e.g. Showdown's `wishiwashi` /
+   `minior` are the Solo / Core forms, NCP's plain entries School / Meteor).
 2. Showdown lags (e.g. a Champions balance change only on Showdown master): accept it with that
    reason; it is display-only, because damage uses NCP's data.
 3. Upstream bug (NCP data differs from the game): accept it and report it upstream; NCP's data is

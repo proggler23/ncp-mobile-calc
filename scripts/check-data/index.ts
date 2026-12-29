@@ -284,7 +284,14 @@ function main() {
     const p = run('upstream-parity', 'npx', ['vitest', 'run', 'scripts/ncp-sync/parity.test.ts'], {
       NCP_PARITY_RESULT: parityFile,
     })
-    if (p.status === 'fail' || !existsSync(parityFile)) {
+    if (existsSync(parityFile) && p.status === 'fail')
+      // e.g. an accepted entry without a reason: report it, but keep the differences below
+      reasons.push({
+        level: 'anomaly',
+        code: 'ncp-parity-failed',
+        message: `Upstream parity test failed: ${p.detail ?? ''}`,
+      })
+    if (!existsSync(parityFile)) {
       reasons.push({
         level: 'anomaly',
         code: 'ncp-parity-failed',

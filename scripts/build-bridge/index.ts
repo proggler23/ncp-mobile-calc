@@ -116,19 +116,16 @@ function entryId(kind: EntityKind, rec: Rec): string {
   return toID(rec.en) === rec.id || kind !== 'moves' ? rec.id : toID(rec.en)
 }
 
-/** Species NCP re-types at runtime (plate / memory / weather), folded into the base entry. */
-const RETYPED = new Set(['arceus', 'silvally', 'castform'])
-
 /**
- * Does our form have the battle data of the NCP entry it would be folded into? Gen 1 compares the
- * Special stat only once (our SpD there is a later generation's).
+ * Does our form have the base stats of the NCP entry it would be folded into? Types need not
+ * match: for folded formes the adapter passes our types to the engine (src/bridge/convert.ts).
+ * Gen 1 compares the shared Special stat once.
  */
 function sameBattleData(form: Rec, ncp: NcpBattleData | undefined, gen1: boolean): boolean {
-  const f = form as Rec & { bs?: number[]; types?: string[]; base?: string }
+  const f = form as Rec & { bs?: number[] }
   if (!ncp || !f.bs) return false
   const pick = (bs: number[]) => (gen1 ? [...bs.slice(0, 4), bs[5]] : bs).join('/')
-  if (pick(f.bs) !== pick(ncp.bs)) return false
-  return f.types?.join('/') === ncp.types.join('/') || RETYPED.has(f.base ?? '')
+  return pick(f.bs) === pick(ncp.bs)
 }
 
 function mapKind(
@@ -197,8 +194,8 @@ function mapKind(
       // type formes are re-typed by the runtime.
       const bases = [r.id.replace(/tera$/, ''), (r as { base?: string }).base ?? '']
       const target = bases.map((b) => ncpByEntryId.get(b)).find((e) => e !== undefined)
-      // Only fold into an entry with the same battle data: a Mega or regional form calculated as
-      // its base species would silently give wrong numbers (better: not calculable)
+      // Only fold into an entry with the same base stats: a Mega calculated as its base species
+      // would silently give wrong numbers (better: not calculable)
       if (target && sameBattleData(r, ncpBattle?.[target[1]], gen1)) {
         used.add(r)
         entries.push([r.id, target[1], (target[2] & FLAG_NATDEX_ONLY) | FLAG_ALIAS])
@@ -220,8 +217,13 @@ function mapKind(
     }
   }
   for (const r of records) if (!used.has(r)) sdOnly.push(r.en)
+  // An NCP-only entry gets the id of its name; when one of our entities already has that id (NCP
+  // "Wishiwashi-School" next to "Wishiwashi" -> wishiwashischool), the NCP-only row is redundant
+  // and would make the id ambiguous (still counted in coverage)
+  const matchedIds = new Set(entries.filter((e) => !(e[2] & FLAG_NCP_ONLY)).map((e) => e[0]))
+  const unique = entries.filter((e) => !(e[2] & FLAG_NCP_ONLY) || !matchedIds.has(e[0]))
   return {
-    entries,
+    entries: unique,
     ncpTotal: ncpAll.length,
     ncpMatched: ncpAll.length - ncpOnly.length,
     ncpOnly,

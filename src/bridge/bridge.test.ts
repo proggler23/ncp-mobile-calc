@@ -62,17 +62,33 @@ describe('gen map', () => {
 })
 
 describe('name mapping', () => {
-  it('forms fold into an NCP entry only with the same battle data', () => {
+  it('every id appears once per kind', () => {
+    for (const g of GEN_DATA_IDS)
+      for (const kind of ['species', 'moves', 'items', 'abilities'] as const) {
+        const ids = getBridge(g).map[kind].map((e) => e[0])
+        expect(ids.length, `${g}/${kind}`).toBe(new Set(ids).size)
+      }
+  })
+
+  it('Wishiwashi / Minior: our Solo / Core ids calculate those forms', () => {
+    for (const g of ['sm', 'sv'] as const) {
+      expect(ncpName(g, 'species', 'wishiwashi')).toBe('Wishiwashi-Solo')
+      expect(ncpName(g, 'species', 'wishiwashischool')).toBe('Wishiwashi')
+      expect(ncpName(g, 'species', 'minior')).toBe('Minior-Down')
+      expect(ncpName(g, 'species', 'miniormeteor')).toBe('Minior')
+    }
+  })
+
+  it('forms fold into an NCP entry only with the same base stats', () => {
     // NCP's shared Mega entries (was: the non-Mega base species)
     expect(ncpName('champions', 'species', 'meowsticfmega')).toBe('Mega Meowstic')
     expect(ncpName('za', 'species', 'tatsugiridroopymega')).toBe('Mega Tatsugiri')
     expect(ncpName('za', 'species', 'magearnaoriginalmega')).toBe('Mega Magearna')
-    // NCP has no such form: not calculable rather than calculated as the base species
-    expect(ncpName('za', 'species', 'slowpokegalar')).toBeUndefined()
+    // NCP has no Mega Pinsir in Let's Go: not calculable rather than calculated as Pinsir
     expect(ncpName('lgpe', 'species', 'pinsirmega')).toBeUndefined()
-    // cosmetic / re-typed formes still fold
+    // same stats, different types: folds, the adapter passes our types (Galarian Slowpoke, Arceus)
+    expect(ncpName('za', 'species', 'slowpokegalar')).toBe('Slowpoke')
     expect(ncpName('sv', 'species', 'arceusfire')).toBe('Arceus')
-    expect(ncpName('sv', 'species', 'miniormeteor')).toBe('Minior')
   })
 
   const cases: [DataGenId, string, string][] = [
