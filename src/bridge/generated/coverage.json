@@ -1410,6 +1410,7 @@
     "Anticipation",
     "Aroma Veil",
     "Aura Break",
+    "Aura Guard",
     "Bad Dreams",
     "Battle Armor",
     "Battle Bond",
@@ -1560,6 +1561,7 @@
     "Solid Rock",
     "Soul-Heart",
     "Soundproof",
+    "Special Order",
     "Speed Boost",
     "Stakeout",
     "Stall",
@@ -1680,10 +1682,7 @@
    "sdOnly": []
   },
   "abilities": {
-   "ncpOnly": [
-    "Aura Guard",
-    "Special Order"
-   ],
+   "ncpOnly": [],
    "sdOnly": []
   }
  }

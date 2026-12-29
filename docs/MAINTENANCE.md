@@ -467,7 +467,8 @@ move to every species), so its curated sets (`setdex_ncp-g9.js` / `setdex_ncp-g1
 data only) are the only upstream statement about movepools.
 
 `scripts/ncp-sync/parity.ts` compares, for every generation, the types and base stats of every
-mapped species and the type, category and power of every mapped move with NCP's tables, and checks
+mapped species, whether NCP's default ability for it is one we offer (engines with abilities), and
+the type, category and power of every mapped move with NCP's tables, and checks
 that every move of NCP's S/V and Champions sets is selectable for that species in our app (in any
 regulation, using the app's own `movesForSpecies`). Not differences: NCP's placeholder power (0/1:
 variable or fixed damage, Z/Max moves), the typeless generic Hidden Power, categories before gen 4,
@@ -498,6 +499,11 @@ entries get `TODO`, which the test rejects until replaced by a reason).
 Adding a new ignored (non-engine) upstream script: extend `IGNORED_REFS` in
 `scripts/ncp-sync/config.ts`. Adding a new vendored script: add it to the hash list in UPSTREAM.md
 and to the engine sources (`src/engine/sources`).
+
+New Megas the pinned Showdown release still lists with a placeholder ability (the base form's) are
+corrected in `PENDING_MEGA_ABILITIES` (`scripts/build-data/dex-sources.ts`, values from Showdown
+master). Abilities the release does not know yet are added by name, and their German names go in
+`names/overrides.de.json`. The build fails once the release has caught up, so the entry gets removed.
 
 ## Legal texts
 

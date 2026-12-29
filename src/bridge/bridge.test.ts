@@ -23,6 +23,7 @@ import {
   prepareBridge,
   showdownId,
   speciesDisplayName,
+  speciesRecord,
   statusFromItem,
   toEngineGen,
   toEngineInput,
@@ -267,6 +268,22 @@ describe('display names and pickers', () => {
     ])
       expect(heatran, id).toContain(id)
     expect(heatran).not.toContain('spore')
+  })
+
+  it('the new Megas have their own ability, mapped to the engine (Champions)', () => {
+    // Showdown master data/pokedex.ts; NCP pokedex.js agrees. The pinned npm release still has
+    // the base form's ability as a placeholder (PENDING_MEGA_ABILITIES in the data build).
+    for (const [id, ability, ncp] of [
+      ['tatsugiricurlymega', 'specialorder', 'Special Order'],
+      ['heatranmega', 'watercompaction', 'Water Compaction'],
+      ['absolmegaz', 'sharpness', 'Sharpness'],
+      ['garchompmegaz', 'levitate', 'Levitate'],
+      ['lucariomegaz', 'auraguard', 'Aura Guard'],
+      ['golisopodmega', 'toughclaws', 'Tough Claws'],
+    ] as const) {
+      expect(speciesRecord('champions', id)?.abilities, id).toEqual([ability])
+      expect(ncpName('champions', 'abilities', ability), id).toBe(ncp)
+    }
   })
 })
 

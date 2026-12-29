@@ -1,7 +1,7 @@
 /**
  * Upstream parity: compares what our app shows and offers with the original NCP calculator.
  *
- * - values: types and base stats of every species, type / category / base power of every move
+ * - values: types, base stats and NCP's default ability of every species, type / category / base power of every move
  *   that the bridge maps to an NCP entry (our dex is built from Showdown, NCP has its own data;
  *   the damage engine always uses NCP's, so a difference means our UI disagrees with the result,
  *   or a bridge mapping points to the wrong NCP entry);
@@ -51,6 +51,10 @@ export function valueDiffs(
   const out: Diff[] = []
   const table = (flags: number) => (flags & FLAG_NATDEX_ONLY && ncpNatDex ? ncpNatDex : ncp)
   const species = new Map(dex.species.map((s) => [s.id, s]))
+  // NCP ability name -> our ids (As One has one per rider; engines without abilities: empty)
+  const abilityIds = new Map<string, Set<string>>()
+  for (const [aid, name, f] of bridge.abilities)
+    if (!skip(f)) (abilityIds.get(name) ?? abilityIds.set(name, new Set()).get(name)!).add(aid)
   for (const [id, name, flags] of bridge.species) {
     const o = species.get(id)
     const n = table(flags).pokedex[name]
@@ -74,6 +78,15 @@ export function valueDiffs(
         key: `${gen}:species:${id}:stats`,
         ncp: `${name}: ${pick(ncpStats)}`,
         ours: pick(o.bs),
+      })
+    // NCP's default ability must be one we offer (folded formes take NCP's entry of the base)
+    const ab = n.ab && abilityIds.size && !(flags & FLAG_ALIAS) ? n.ab : undefined
+    const mine = ab ? [...o.abilities, o.hiddenAbility ?? ''].filter(Boolean) : []
+    if (ab && !mine.some((a) => abilityIds.get(ab)?.has(a)))
+      out.push({
+        key: `${gen}:species:${id}:ability`,
+        ncp: `${name}: ${ab}`,
+        ours: mine.join('/'),
       })
   }
   const moves = new Map(dex.moves.map((m) => [m.id, m]))

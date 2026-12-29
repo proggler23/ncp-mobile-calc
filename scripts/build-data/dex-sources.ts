@@ -394,6 +394,46 @@ function loadPsDex() {
   return psDexModule.Dex
 }
 
+/**
+ * Abilities of new Megas that the pinned npm release still carries as placeholders (copied from
+ * the base form). Source: smogon/pokemon-showdown master 3d04c821 data/pokedex.ts and
+ * data/abilities.ts; NCP's pokedex.js (`ab`) agrees. Abilities the release does not know yet
+ * (Special Order, Aura Guard) are added by name. The build fails once the release has the value:
+ * remove the entry then.
+ */
+export const PENDING_MEGA_ABILITIES: Record<string, string> = {
+  absolmegaz: 'Sharpness',
+  garchompmegaz: 'Levitate',
+  golisopodmega: 'Tough Claws',
+  heatranmega: 'Water Compaction',
+  lucariomegaz: 'Aura Guard',
+  tatsugiricurlymega: 'Special Order',
+  tatsugiridroopymega: 'Special Order',
+  tatsugiristretchymega: 'Special Order',
+}
+
+/** Applies PENDING_MEGA_ABILITIES; returns the abilities the dex does not know. */
+export function applyPendingAbilities(
+  species: RawSpecies[],
+  known: (id: string) => boolean,
+  pending: Record<string, string> = PENDING_MEGA_ABILITIES,
+): RawNamed[] {
+  const added = new Map<string, RawNamed>()
+  for (const s of species) {
+    const name = pending[s.id]
+    if (!name) continue
+    const id = toID(name)
+    if (s.abilities.length === 1 && s.abilities[0] === id && !s.hiddenAbility)
+      throw new Error(
+        `${s.id}: the Showdown release now has ${name}; remove it from PENDING_MEGA_ABILITIES`,
+      )
+    s.abilities = [id]
+    delete s.hiddenAbility
+    if (!known(id)) added.set(id, { id, name })
+  }
+  return [...added.values()]
+}
+
 function loadPsMod(cfg: GenConfig & { source: { kind: 'ps' } }, extras: Extras): RawGen {
   const { mod, learnGen } = cfg.source
   const dex = loadPsDex().mod(mod)
@@ -430,6 +470,7 @@ function loadPsMod(cfg: GenConfig & { source: { kind: 'ps' } }, extras: Extras):
     .all()
     .filter((s) => (legal(s) || xs.has(s.id)) && !s.isCosmeticForme && s.num > 0)
   const species = speciesAll.map((s) => toRawSpecies(s, dex))
+  const newAbilities = applyPendingAbilities(species, (id) => dex.abilities.get(id).exists)
   const speciesIds = new Set(species.map((s) => s.id))
   // Drop prevo/evo/base links to species that are not in this mod's dex.
   for (const s of species) {
@@ -495,12 +536,13 @@ function loadPsMod(cfg: GenConfig & { source: { kind: 'ps' } }, extras: Extras):
       (a) => a.exists && usedAbilities.has(a.id) && (!a.isNonstandard || extraAbilities.has(a.id)),
     )
     .map((a) => ({ id: a.id, name: a.name }))
+    .concat(newAbilities)
   const items: RawNamed[] = dex.items
     .all()
     .filter((i) => legal(i) || xi.has(i.id))
     .map((i) => ({ id: i.id, name: i.name }))
 
-  return finish(
+  const raw = finish(
     `pokemon-showdown npm mod "${mod}"`,
     dex,
     species,
@@ -509,6 +551,10 @@ function loadPsMod(cfg: GenConfig & { source: { kind: 'ps' } }, extras: Extras):
     abilities,
     learnsets,
   )
+  const resolveAbility = raw.resolve.abilities
+  const added = new Set(newAbilities.map((a) => a.id))
+  raw.resolve.abilities = (n) => resolveAbility(n) ?? (added.has(toID(n)) ? toID(n) : undefined)
+  return raw
 }
 
 export async function loadRawGen(cfg: GenConfig, extras: Extras = NO_EXTRAS): Promise<RawGen> {

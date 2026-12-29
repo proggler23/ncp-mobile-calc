@@ -14,6 +14,11 @@
     "ours": "Fighting",
     "reason": "Upstream data bug: NCP types Rolling Kick as Normal (move_data.js); it is Fighting in every generation. Affects NCP's (and so our) damage; report upstream, do not patch locally."
   },
+  "adv:species:venonat:ability": {
+    "ncp": "Venonat: Shield Dust",
+    "ours": "compoundeyes",
+    "reason": "Upstream bug: NCP's default ability for Venonat is Shield Dust (Venomoth's). Showdown: Compound Eyes / Tinted Lens / Run Away. Display default only; the engine gets the ability the user picks."
+  },
   "bw:move:beatup:bp": {
     "ncp": "Beat Up: 14",
     "ours": "0",
@@ -43,6 +48,16 @@
     "ncp": "Trump Card: 40",
     "ours": "0",
     "reason": "Variable power (remaining PP): NCP stores the base 40, our dex 0 (variable). Not a difference in calculation."
+  },
+  "bw:species:starly:ability": {
+    "ncp": "Starly: Intimidate",
+    "ours": "keeneye",
+    "reason": "Upstream bug: NCP's default ability for Starly is Intimidate (Staravia's). Showdown: Keen Eye / Reckless. Display default only; the engine gets the ability the user picks."
+  },
+  "bw:species:venonat:ability": {
+    "ncp": "Venonat: Shield Dust",
+    "ours": "compoundeyes/tintedlens/runaway",
+    "reason": "Upstream bug: NCP's default ability for Venonat is Shield Dust (Venomoth's). Showdown: Compound Eyes / Tinted Lens / Run Away. Display default only; the engine gets the ability the user picks."
   },
   "champions:move:beatup:bp": {
     "ncp": "Beat Up: 14",
@@ -93,6 +108,21 @@
     "ncp": "Trump Card: 40",
     "ours": "0",
     "reason": "Variable power (remaining PP): NCP stores the base 40, our dex 0 (variable). Not a difference in calculation."
+  },
+  "dpp:species:pachirisu:ability": {
+    "ncp": "Pachirisu: Volt Absorb",
+    "ours": "runaway/pickup",
+    "reason": "Upstream: NCP's default ability for Pachirisu is Volt Absorb, its Gen 5+ hidden ability; in Gen 4 it has Run Away / Pickup (Showdown). Display default only."
+  },
+  "dpp:species:starly:ability": {
+    "ncp": "Starly: Intimidate",
+    "ours": "keeneye",
+    "reason": "Upstream bug: NCP's default ability for Starly is Intimidate (Staravia's). Showdown: Keen Eye / Reckless. Display default only; the engine gets the ability the user picks."
+  },
+  "dpp:species:venonat:ability": {
+    "ncp": "Venonat: Shield Dust",
+    "ours": "compoundeyes/tintedlens",
+    "reason": "Upstream bug: NCP's default ability for Venonat is Shield Dust (Venomoth's). Showdown: Compound Eyes / Tinted Lens / Run Away. Display default only; the engine gets the ability the user picks."
   },
   "gsc:move:frustration:bp": {
     "ncp": "Frustration: 102",
@@ -154,6 +184,16 @@
     "ours": "0",
     "reason": "Variable power (remaining PP): NCP stores the base 40, our dex 0 (variable). Not a difference in calculation."
   },
+  "sm:species:starly:ability": {
+    "ncp": "Starly: Intimidate",
+    "ours": "keeneye/reckless",
+    "reason": "Upstream bug: NCP's default ability for Starly is Intimidate (Staravia's). Showdown: Keen Eye / Reckless. Display default only; the engine gets the ability the user picks."
+  },
+  "sm:species:venonat:ability": {
+    "ncp": "Venonat: Shield Dust",
+    "ours": "compoundeyes/tintedlens/runaway",
+    "reason": "Upstream bug: NCP's default ability for Venonat is Shield Dust (Venomoth's). Showdown: Compound Eyes / Tinted Lens / Run Away. Display default only; the engine gets the ability the user picks."
+  },
   "sv:move:beatup:bp": {
     "ncp": "Beat Up: 14",
     "ours": "0",
@@ -173,6 +213,16 @@
     "ncp": "Recover",
     "ours": "not selectable",
     "reason": "Showdown's Scarlet/Violet learnset has no Recover for Vaporeon; the NCP set appears to use a move it cannot learn in S/V."
+  },
+  "sv:species:starly:ability": {
+    "ncp": "Starly: Intimidate",
+    "ours": "keeneye/reckless",
+    "reason": "Upstream bug: NCP's default ability for Starly is Intimidate (Staravia's). Showdown: Keen Eye / Reckless. Display default only; the engine gets the ability the user picks."
+  },
+  "sv:species:venonat:ability": {
+    "ncp": "Venonat: Shield Dust",
+    "ours": "compoundeyes/tintedlens/runaway",
+    "reason": "Upstream bug: NCP's default ability for Venonat is Shield Dust (Venomoth's). Showdown: Compound Eyes / Tinted Lens / Run Away. Display default only; the engine gets the ability the user picks."
   },
   "sv:species:zoruahisui:stats": {
     "ncp": "Zorua-Hisui: 40/60/40/80/40/70",
@@ -213,6 +263,16 @@
     "ncp": "Trump Card: 40",
     "ours": "0",
     "reason": "Variable power (remaining PP): NCP stores the base 40, our dex 0 (variable). Not a difference in calculation."
+  },
+  "xy:species:starly:ability": {
+    "ncp": "Starly: Intimidate",
+    "ours": "keeneye/reckless",
+    "reason": "Upstream bug: NCP's default ability for Starly is Intimidate (Staravia's). Showdown: Keen Eye / Reckless. Display default only; the engine gets the ability the user picks."
+  },
+  "xy:species:venonat:ability": {
+    "ncp": "Venonat: Shield Dust",
+    "ours": "compoundeyes/tintedlens/runaway",
+    "reason": "Upstream bug: NCP's default ability for Venonat is Shield Dust (Venomoth's). Showdown: Compound Eyes / Tinted Lens / Run Away. Display default only; the engine gets the ability the user picks."
   },
   "za:move:aquajet:bp": {
     "ncp": "Aqua Jet: 30",

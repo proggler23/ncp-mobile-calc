@@ -51,11 +51,11 @@ cannot be calculated.
 | za | species | 501 | 499 | 1 | 1 | 0 | 513 | 512 | 1 |
 | za | moves | 340 | 312 | 27 | 1 | 0 | 312 | 312 | 0 |
 | za | items | 170 | 70 | 96 | 4 | 0 | 249 | 70 | 179 |
-| za | abilities | 0 | 0 | 0 | 0 | 0 | 203 | 0 | 203 |
+| za | abilities | 0 | 0 | 0 | 0 | 0 | 205 | 0 | 205 |
 | champions | species | 1255 | 380 | 871 | 1 | 3 | 396 | 393 | 3 |
 | champions | moves | 929 | 520 | 369 | 0 | 40 | 521 | 520 | 1 |
 | champions | items | 365 | 178 | 181 | 0 | 6 | 178 | 178 | 0 |
-| champions | abilities | 314 | 231 | 81 | 2 | 0 | 234 | 234 | 0 |
+| champions | abilities | 314 | 234 | 80 | 0 | 0 | 237 | 237 | 0 |
 
 ## rby (engine gen 1)
 
@@ -429,7 +429,7 @@ NCP-only, default dex (0): -
 
 NCP-only, National Dex only (0): -
 
-Showdown-only (203): Adaptability, Aerilate, Aftermath, Air Lock, Analytic, Anger Point, Anticipation, Aroma Veil, Aura Break, Bad Dreams, Battle Armor, Battle Bond, Berserk, Big Pecks, Blaze, Bulletproof, Cheek Pouch, Chlorophyll, Clear Body, Cloud Nine, Color Change, Commander, Competitive, Compound Eyes, Contrary, Corrosion, Costar, Curious Medicine, Cursed Body, Cute Charm, Damp, Dark Aura, Defiant, Delta Stream, Desolate Land, Disguise, Download, Drizzle, Drought, Dry Skin, Early Bird, Effect Spore, Electric Surge, Emergency Exit, Fairy Aura, Filter, Flame Body, Flash Fire, Flower Veil, Fluffy, Forewarn, Friend Guard, Frisk, Fur Coat, Gale Wings, Gluttony, Good as Gold, Gooey, Grass Pelt, Guard Dog, Guts, Harvest, Healer, Heavy Metal, Huge Power, Hunger Switch, Hustle, Hydration, Hyper Cutter, Ice Body, Illuminate, Immunity, Infiltrator, Innards Out, Inner Focus, Insomnia, Intimidate, Iron Fist, Justified, Keen Eye, Klutz, Leaf Guard, Levitate, Light Metal, Lightning Rod, Limber, Liquid Ooze, Magic Bounce, Magic Guard, Magician, Magma Armor, Magnet Pull, Marvel Scale, Mega Launcher, Mimicry, Minus, Mirror Armor, Mold Breaker, Moody, Motor Drive, Moxie, Multiscale, Mummy, Natural Cure, No Guard, Oblivious, Overcoat, Overgrow, Own Tempo, Parental Bond, Pickpocket, Pickup, Pixilate, Plus, Poison Point, Poison Touch, Power Construct, Prankster, Pressure, Primordial Sea, Protean, Psychic Surge, Punk Rock, Pure Power, Purifying Salt, Quick Draw, Quick Feet, Rain Dish, Rattled, Reckless, Refrigerate, Regenerator, Rivalry, Rock Head, Rough Skin, Run Away, Sand Force, Sand Rush, Sand Stream, Sand Veil, Sap Sipper, Scrappy, Screen Cleaner, Serene Grace, Shadow Tag, Sharpness, Shed Skin, Sheer Force, Shell Armor, Shield Dust, Simple, Skill Link, Sniper, Snow Cloak, Snow Warning, Solar Power, Solid Rock, Soul-Heart, Soundproof, Speed Boost, Stakeout, Stall, Stalwart, Stance Change, Static, Steadfast, Steely Spirit, Stench, Sticky Hold, Storm Drain, Strong Jaw, Sturdy, Suction Cups, Super Luck, Surge Surfer, Swarm, Sweet Veil, Swift Swim, Symbiosis, Synchronize, Tangled Feet, Technician, Telepathy, Thermal Exchange, Thick Fat, Torrent, Tough Claws, Toxic Boost, Toxic Debris, Trace, Unaware, Unburden, Unnerve, Unseen Fist, Vital Spirit, Volt Absorb, Wandering Spirit, Water Absorb, Water Compaction, Water Veil, Weak Armor, Well-Baked Body, Wimp Out
+Showdown-only (205): Adaptability, Aerilate, Aftermath, Air Lock, Analytic, Anger Point, Anticipation, Aroma Veil, Aura Break, Aura Guard, Bad Dreams, Battle Armor, Battle Bond, Berserk, Big Pecks, Blaze, Bulletproof, Cheek Pouch, Chlorophyll, Clear Body, Cloud Nine, Color Change, Commander, Competitive, Compound Eyes, Contrary, Corrosion, Costar, Curious Medicine, Cursed Body, Cute Charm, Damp, Dark Aura, Defiant, Delta Stream, Desolate Land, Disguise, Download, Drizzle, Drought, Dry Skin, Early Bird, Effect Spore, Electric Surge, Emergency Exit, Fairy Aura, Filter, Flame Body, Flash Fire, Flower Veil, Fluffy, Forewarn, Friend Guard, Frisk, Fur Coat, Gale Wings, Gluttony, Good as Gold, Gooey, Grass Pelt, Guard Dog, Guts, Harvest, Healer, Heavy Metal, Huge Power, Hunger Switch, Hustle, Hydration, Hyper Cutter, Ice Body, Illuminate, Immunity, Infiltrator, Innards Out, Inner Focus, Insomnia, Intimidate, Iron Fist, Justified, Keen Eye, Klutz, Leaf Guard, Levitate, Light Metal, Lightning Rod, Limber, Liquid Ooze, Magic Bounce, Magic Guard, Magician, Magma Armor, Magnet Pull, Marvel Scale, Mega Launcher, Mimicry, Minus, Mirror Armor, Mold Breaker, Moody, Motor Drive, Moxie, Multiscale, Mummy, Natural Cure, No Guard, Oblivious, Overcoat, Overgrow, Own Tempo, Parental Bond, Pickpocket, Pickup, Pixilate, Plus, Poison Point, Poison Touch, Power Construct, Prankster, Pressure, Primordial Sea, Protean, Psychic Surge, Punk Rock, Pure Power, Purifying Salt, Quick Draw, Quick Feet, Rain Dish, Rattled, Reckless, Refrigerate, Regenerator, Rivalry, Rock Head, Rough Skin, Run Away, Sand Force, Sand Rush, Sand Stream, Sand Veil, Sap Sipper, Scrappy, Screen Cleaner, Serene Grace, Shadow Tag, Sharpness, Shed Skin, Sheer Force, Shell Armor, Shield Dust, Simple, Skill Link, Sniper, Snow Cloak, Snow Warning, Solar Power, Solid Rock, Soul-Heart, Soundproof, Special Order, Speed Boost, Stakeout, Stall, Stalwart, Stance Change, Static, Steadfast, Steely Spirit, Stench, Sticky Hold, Storm Drain, Strong Jaw, Sturdy, Suction Cups, Super Luck, Surge Surfer, Swarm, Sweet Veil, Swift Swim, Symbiosis, Synchronize, Tangled Feet, Technician, Telepathy, Thermal Exchange, Thick Fat, Torrent, Tough Claws, Toxic Boost, Toxic Debris, Trace, Unaware, Unburden, Unnerve, Unseen Fist, Vital Spirit, Volt Absorb, Wandering Spirit, Water Absorb, Water Compaction, Water Veil, Weak Armor, Well-Baked Body, Wimp Out
 
 ## champions (engine gen 10, incl. National Dex)
 
@@ -459,7 +459,7 @@ Showdown-only (0): -
 
 ### abilities
 
-NCP-only, default dex (2): Aura Guard, Special Order
+NCP-only, default dex (0): -
 
 NCP-only, National Dex only (0): -
 

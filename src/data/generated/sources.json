@@ -316,7 +316,8 @@
       "gaps": [
         "Source is the pokemon-showdown 'champions' mod (legal dex = isNonstandard null, Megas included, 20 PP cap, Mega Stones in items).",
         "Champions uses Stat Points instead of EVs: each point adds +1 to the stat (HP +1 too), 66 points total, max 32 per stat, IVs fixed at 31. In this data the \"evs\" fields of sets hold Stat Points. Verify limits against the Showdown validator when it lands (stat formula is stat + SP + 20; HP +75).",
-        "The dex is the union of the Reg M-B pool (the npm 'champions' mod) and the extra entries Reg M-C adds (regulations/manual.json); the legal pool of each regulation is in regulations.json."
+        "The dex is the union of the Reg M-B pool (the npm 'champions' mod) and the extra entries Reg M-C adds (regulations/manual.json); the legal pool of each regulation is in regulations.json.",
+        "Learnsets newer than the npm mod (Reg M-D movepools, balance changes) are per-regulation changes generated from Showdown master (npm run sync:learnsets)."
       ]
     }
   }

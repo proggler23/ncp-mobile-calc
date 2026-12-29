@@ -103,6 +103,66 @@ describe('valueDiffs', () => {
   })
 })
 
+describe('valueDiffs: abilities', () => {
+  const b = (species: [string, string, number][]) => ({
+    ...bridge(species, []),
+    abilities: [
+      ['specialorder', 'Special Order', 0],
+      ['commander', 'Commander', 0],
+      ['asoneglastrier', 'As One', 0],
+      ['asonespectrier', 'As One', 16],
+    ] as [string, string, number][],
+  })
+  const tats = { types: ['Dragon', 'Water'], bs: [68, 65, 90, 135, 125, 92] }
+  const ncpTats = { t1: 'Dragon', t2: 'Water', bs: bs(68, 65, 90, 135, 125, 92) }
+  it("reports when NCP's default ability is not one we offer", () => {
+    const d = valueDiffs(
+      'champions',
+      10,
+      b([['tatsugiricurlymega', 'Mega Tatsugiri', 0]]),
+      dex([{ id: 'tatsugiricurlymega', ...tats, abilities: ['commander'] }], []),
+      ncp({ 'Mega Tatsugiri': { ...ncpTats, ab: 'Special Order' } }, {}),
+    )
+    expect(d).toEqual([
+      {
+        key: 'champions:species:tatsugiricurlymega:ability',
+        ncp: 'Mega Tatsugiri: Special Order',
+        ours: 'commander',
+      },
+    ])
+  })
+  it('accepts any of our variants of one NCP ability, and skips folded formes', () => {
+    const d = valueDiffs(
+      'sv',
+      9,
+      b([
+        ['calyrexice', 'Calyrex-Ice Rider', 0],
+        ['tatsugiridroopymega', 'Mega Tatsugiri', 16],
+      ]),
+      dex(
+        [
+          {
+            id: 'calyrexice',
+            types: ['Psychic', 'Ice'],
+            bs: [1, 1, 1, 1, 1, 1],
+            abilities: ['asoneglastrier'],
+          },
+          { id: 'tatsugiridroopymega', ...tats, abilities: ['commander'] },
+        ],
+        [],
+      ),
+      ncp(
+        {
+          'Calyrex-Ice Rider': { t1: 'Psychic', t2: 'Ice', bs: bs(1, 1, 1, 1, 1, 1), ab: 'As One' },
+          'Mega Tatsugiri': { ...ncpTats, ab: 'Special Order' },
+        },
+        {},
+      ),
+    )
+    expect(d).toEqual([])
+  })
+})
+
 describe('setDiffs / parseSetdex', () => {
   const sets = parseSetdex(
     'var SETDEX_X = { "Heatran": { "a": { "moves": ["Magma Storm", "Eruption", ""] } }, "Ghost": { "b": {} } };',
