@@ -36,8 +36,8 @@ describe('translateKo', () => {
   it('translates KO chances with German numbers', () => {
     expect(de('guaranteed OHKO')).toBe('sicherer OHKO')
     expect(de('possible 3HKO')).toBe('möglicher 3HKO')
-    expect(de('75.39% chance to 2HKO')).toBe('75,39 % Chance auf 2HKO')
-    expect(de('<0.01% chance to OHKO')).toBe('<0,01 % Chance auf OHKO')
+    expect(de('75.39% chance to 2HKO')).toBe('75,39\u00a0% Chance auf 2HKO')
+    expect(de('<0.01% chance to OHKO')).toBe('<0,01\u00a0% Chance auf OHKO')
   })
 
   it('translates "after" lists of one, two and more effects', () => {

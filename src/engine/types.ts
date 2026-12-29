@@ -223,6 +223,12 @@ export interface MoveResult {
   hits: number
   /** NCP's description text, e.g. `0 SpA Flutter Mane Moonblast vs. 0 HP / 0 SpD Incineroar`. */
   description: string
+  /**
+   * The fields NCP's buildDescription rendered into `description` (`attackerName`, `moveName`,
+   * `attackEVs`, `weather`, `isReflect`, ...), for translation. Missing when the text was not
+   * produced by buildDescription (e.g. Counter / Mirror Coat wrap another description).
+   */
+  descriptionParts?: DescriptionParts
   /** NCP's KO chance text (may contain HTML for joke/status results, exactly as NCP emits it). */
   koChance: string
   /** NCP's damage text, e.g. `76-90 (44.7 - 52.9%)`. */
@@ -259,3 +265,6 @@ export interface CalcResult {
   /** Non-fatal input problems that were auto-corrected (unknown item/ability etc.). */
   warnings: string[]
 }
+
+/** NCP's `description` object as rendered by buildDescription (primitive fields only). */
+export type DescriptionParts = Readonly<Record<string, string | number | boolean>>

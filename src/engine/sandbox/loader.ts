@@ -1,3 +1,4 @@
+import type { DescriptionParts } from '../types'
 import { FACADE_SOURCE } from './facade-source'
 import {
   createDocument,
@@ -56,6 +57,8 @@ export interface RawMoveResult {
   koChanceText: string
   hits: number
   cooldown?: string
+  /** The fields buildDescription rendered into `description` (see facade-source.ts). */
+  descriptionParts?: DescriptionParts
 }
 
 export type StubNode = Record<string, (...args: unknown[]) => unknown>

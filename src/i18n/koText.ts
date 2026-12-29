@@ -12,7 +12,7 @@
 import { translate, type Lang } from './index'
 import type { Key } from './en'
 
-export type NameKind = 'moves' | 'items' | 'abilities'
+export type NameKind = 'species' | 'moves' | 'items' | 'abilities'
 /** NCP English name -> display name in the target language; undefined when unknown. */
 export type NameLookup = (kind: NameKind, ncpName: string) => string | undefined
 
@@ -50,11 +50,12 @@ const BARE: Record<string, [NameKind, string]> = {
   'Poison Heal': ['abilities', 'Poison Heal'],
 }
 
-class Unknown extends Error {}
+/** Thrown by the text translators for input they do not fully understand. */
+export class Unknown extends Error {}
 
-/** `1,5` style decimals for German. */
-function num(lang: Lang, n: string): string {
-  return lang === 'de' ? n.replace('.', ',') : n
+/** Numbers in `text` as the language writes them (German: `56,9 %`, no line break before %). */
+export function localNumber(text: string, lang: Lang): string {
+  return lang === 'de' ? text.replace(/(\d)\.(\d)/g, '$1,$2').replace(/(\d)%/g, '$1\u00a0%') : text
 }
 
 /** Split NCP's serializeText output: `a`, `a and b`, `a, b, and c`. */
@@ -89,7 +90,7 @@ function render(text: string, lang: Lang, names: NameLookup): string {
   const hits = `${m[3]}HKO`
   const head = m[1]
     ? t(m[1] === 'guaranteed' ? 'ko.guaranteed' : 'ko.possible', { hits })
-    : t('ko.chance', { pct: num(lang, m[2]!), hits })
+    : t('ko.chance', { pct: localNumber(m[2]!, lang), hits })
   if (!m[4]) return head
   const parts = splitList(m[4]).map((p) => phrase(p, lang, names))
   const list =

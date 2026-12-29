@@ -39,6 +39,9 @@ describe('bestMove / summaryText', () => {
     ])
     expect(b).toEqual({ name: 'Knock Off', range: '20.1–24%', ko: '5HKO', others: 2 })
     expect(summaryText(b!)).toBe('Knock Off 20.1–24% · 5HKO (+2)')
+    expect(summaryText({ ...b!, name: 'Abschlag' }, 'de')).toBe(
+      'Abschlag 20,1–24\u00a0% · 5HKO (+2)',
+    )
   })
 
   it('drops the KO part when there is none and the (+N) when it is the only move', () => {

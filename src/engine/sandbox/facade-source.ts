@@ -70,6 +70,25 @@ function __configureGen(g, natdex) {
       throw new Error('Unsupported generation: ' + g);
   }
 }
+// Records the structured description behind every text buildDescription produces, so the app can
+// render it in other languages (the text itself stays NCP's English).
+var __descParts = {};
+var __buildDescription = buildDescription;
+buildDescription = function (d) {
+  var text = __buildDescription(d);
+  var parts = {};
+  for (var k in d) {
+    if (Object.prototype.hasOwnProperty.call(d, k) && d[k] !== undefined && d[k] !== null && typeof d[k] !== 'object' && typeof d[k] !== 'function') parts[k] = d[k];
+  }
+  __descParts[text] = parts;
+  return text;
+};
+function __withParts(list) {
+  for (var i = 0; i < list.length; i++) {
+    var r = list[i];
+    if (r && Object.prototype.hasOwnProperty.call(__descParts, r.description)) r.descriptionParts = __descParts[r.description];
+  }
+}
 var __api = {
   configureGen: __configureGen,
   data: function () {
@@ -79,7 +98,11 @@ var __api = {
   calcStats: function (poke) { calcStats(poke); },
   getHPDVs: function (poke) { return getHPDVs(poke); },
   setResultDisplay: function (mode) { resultDisplayMode = mode; },
-  run: function () { calcQueue = 0; calculate(); return damageResults; },
+  run: function () {
+    calcQueue = 0; __descParts = {}; calculate();
+    __withParts(damageResults[0]); __withParts(damageResults[1]);
+    return damageResults;
+  },
   calcMinMaxDamage: function (damage, hits) { return calcMinMaxDamage(damage, hits); }
 };
 // The sandbox body is a generator so that further scripts can be evaluated later *in this same

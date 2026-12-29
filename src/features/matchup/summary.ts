@@ -1,4 +1,6 @@
 import type { MoveResult } from '../../engine/types'
+import type { Lang } from '../../i18n'
+import { localNumber } from '../../i18n/koText'
 import { plainText } from './ko'
 
 /**
@@ -49,6 +51,7 @@ export function bestMove(rows: { r: MoveResult; name: string }[]): BestMove | un
 }
 
 /** `Flare Blitz 12.8–15.3% · 9HKO (+2)` */
-export function summaryText(b: BestMove): string {
-  return `${b.name} ${b.range}${b.ko ? ` · ${b.ko}` : ''}${b.others > 0 ? ` (+${b.others})` : ''}`
+export function summaryText(b: BestMove, lang: Lang = 'en'): string {
+  const text = `${b.range}${b.ko ? ` · ${b.ko}` : ''}`
+  return `${b.name} ${localNumber(text, lang)}${b.others > 0 ? ` (+${b.others})` : ''}`
 }

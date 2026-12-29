@@ -1,7 +1,8 @@
 import type { DataGenId } from '../../bridge/types'
 import type { MoveResult } from '../../engine/types'
 import type { Lang } from '../../i18n'
-import { translateKo, type NameLookup } from '../../i18n/koText'
+import { translateDescription } from '../../i18n/descText'
+import { localNumber, translateKo, type NameLookup } from '../../i18n/koText'
 import { getLib } from '../../state/lib'
 
 export type KoLevel = 'ko1' | 'ko1p' | 'ko2' | 'ko3' | 'none'
@@ -33,9 +34,13 @@ export function koLevel(text: string): KoLevel {
 }
 
 /** The `(48 - 56.9%)` part of NCP's damage text; falls back to the computed range. */
-export function percentText(damageText: string, range: [number, number]): string {
+export function percentText(
+  damageText: string,
+  range: [number, number],
+  lang: Lang = 'en',
+): string {
   const m = /\(([^)]*%)\)/.exec(damageText)
-  return m?.[1] ?? `${range[0]} - ${range[1]}%`
+  return localNumber(m?.[1] ?? `${range[0]} - ${range[1]}%`, lang)
 }
 
 /** NCP names -> display names of `gen` in `lang` (for the text translators). */
@@ -53,9 +58,17 @@ export function koText(r: MoveResult, gen: DataGenId, lang: Lang): string {
 }
 
 /**
- * The one-line result NCP shows for a move: `<description>: <damage> -- <KO chance>`. Without
- * `ko` the engine's English KO text is used.
+ * The one-line result NCP shows for a move: `<description>: <damage> -- <KO chance>`, translated
+ * to `lang` (each part stays English when it cannot be translated). Without `loc`: NCP's text.
  */
-export function moveLine(r: MoveResult, ko = plainText(r.koChance)): string {
-  return `${plainText(r.description)}: ${plainText(r.damageText)} -- ${ko}`
+export function moveLine(r: MoveResult, loc?: { gen: DataGenId; lang: Lang }): string {
+  const desc = plainText(r.description)
+  const dmg = plainText(r.damageText)
+  const ko = plainText(r.koChance)
+  if (!loc) return `${desc}: ${dmg} -- ${ko}`
+  const names = nameLookup(loc.gen, loc.lang)
+  return (
+    `${translateDescription(desc, r.descriptionParts, loc.lang, names)}: ` +
+    `${localNumber(dmg, loc.lang)} -- ${translateKo(ko, loc.lang, names)}`
+  )
 }

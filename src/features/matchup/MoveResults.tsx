@@ -58,7 +58,7 @@ function Row({ r, name, reverse, initiallyOpen, onShare }: RowProps) {
       >
         <span className="result__name">{name}</span>
         <span className="result__pct">
-          {r.minMax[1] === 0 ? '–' : percentText(r.damageText, r.percentRange)}
+          {r.minMax[1] === 0 ? '–' : percentText(r.damageText, r.percentRange, lang)}
         </span>
         <span className="result__ko">{ko || '–'}</span>
         <span className="result__chev" aria-hidden="true">
@@ -78,7 +78,7 @@ function Row({ r, name, reverse, initiallyOpen, onShare }: RowProps) {
       )}
       {open && (
         <div className="result__detail">
-          <p className="result__desc">{moveLine(r, ko)}</p>
+          <p className="result__desc">{moveLine(r, { gen, lang })}</p>
           <p className="result__rolls">
             <strong>{t('res.rolls')}</strong> {rolls}
           </p>
@@ -131,7 +131,7 @@ export function MoveResults() {
     : calcError
       ? calcError
       : best
-        ? summaryText(best)
+        ? summaryText(best, lang)
         : t('res.summaryNone')
   const sharedRow = sharing === null ? undefined : rows[sharing.slot]
 

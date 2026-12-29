@@ -31,6 +31,7 @@ function toMoveResults(
       minMax: [min, max],
     }
     if (r.cooldown !== undefined) out.cooldown = r.cooldown
+    if (r.descriptionParts) out.descriptionParts = { ...r.descriptionParts }
     return out
   })
 }
