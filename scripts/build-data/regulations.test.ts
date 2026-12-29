@@ -98,6 +98,23 @@ describe('manual regulations', () => {
     const r = applyManual(base, { ...man, learnsets: { add: { a: ['m3'] } } }, k, 't')
     expect(r.moves).toEqual(['m1', 'm2', 'm3'])
   })
+  it('a Mega is legal when its base species and its stone are', () => {
+    const kk = {
+      ...known(['a', 'amega', 'b', 'bmega'], ['x', 'ast', 'bst'], ['m1']),
+      megas: [
+        { id: 'amega', base: 'a', item: 'ast' },
+        { id: 'bmega', base: 'b', item: 'bst' },
+      ],
+    }
+    const b = { species: ['a'], items: ['x'], moves: ['m1'] }
+    expect(applyManual(b, { ...man, addItems: ['ast', 'bst'] }, kk, 't').species).toEqual([
+      'a',
+      'amega',
+    ]) // no b: no bmega
+    expect(
+      applyManual(b, { ...man, addItems: ['ast'], removeSpecies: ['amega'] }, kk, 't').species,
+    ).toEqual(['a'])
+  })
   it('a full list replaces the base list', () => {
     expect(applyManual(base, { ...man, species: ['c'] }, k, 't').species).toEqual(['c'])
   })

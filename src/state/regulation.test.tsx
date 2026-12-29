@@ -91,7 +91,7 @@ describe('regulation lists of the pickers', () => {
     }
   })
 
-  it('champions: Reg M-D is Reg M-C plus 24 species and 12 items (incl. Choice Band)', () => {
+  it('champions: Reg M-D is Reg M-C plus 24 species, their 4 Megas and 12 items (incl. Choice Band)', () => {
     const byId = new Map(regs('champions').map((r) => [r.id, r]))
     const md = byId.get('regmd')!
     const mc = byId.get('regmc')!
@@ -108,9 +108,12 @@ describe('regulation lists of the pickers', () => {
       'greninjabond',
       'grumpig',
       'heatran',
+      'heatranmega',
       'kecleon',
       'latias',
+      'latiasmega',
       'latios',
+      'latiosmega',
       'porygonz',
       'regice',
       'regidrago',
@@ -120,6 +123,7 @@ describe('regulation lists of the pickers', () => {
       'registeel',
       'seviper',
       'tatsugiri',
+      'tatsugiricurlymega',
       'terrakion',
       'virizion',
       'zangoose',
@@ -203,6 +207,20 @@ describe('regulation lists of the pickers', () => {
     expect(moves('kecleon', 'regmd').has('fakeout')).toBe(true)
     // and moves Showdown dropped are gone
     expect(moves('dondozo', 'regmd').has('fissure')).toBe(false)
+  })
+
+  it('champions: Reg M-D Mega Stones bring their Mega Evolutions (with the base movepool)', () => {
+    const megas = ['heatranmega', 'latiasmega', 'latiosmega', 'tatsugiricurlymega']
+    const md = new Set(speciesItems('champions', 'en', 'regmd').map((s) => s.id))
+    const mc = new Set(speciesItems('champions', 'en', 'regmc').map((s) => s.id))
+    for (const id of megas) {
+      expect(md.has(id), id).toBe(true)
+      expect(mc.has(id), id).toBe(false)
+    }
+    // Droopy / Stretchy Megas need their base forms, which Champions does not have
+    expect(md.has('tatsugiridroopymega')).toBe(false)
+    const mv = moveItems('champions', 'heatranmega', 'en', 'regmd').items.map((m) => m.id)
+    expect(mv).toContain('magmastorm')
   })
 })
 

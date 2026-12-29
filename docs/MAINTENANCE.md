@@ -192,7 +192,10 @@ cannot handle a format, edit by hand:
 - `manual.json`: an entry under `gens.champions` keyed by the regulation id, with `base` = the
   previous newest regulation, `addSpecies` / `addItems` / `addMoves` / `removeSpecies` /
   `removeItems`, `learnsets` (not inherited through `base`; generate them with
-  `npm run sync:learnsets`, see "Champions learnsets"), `verified` and `source`.
+  `npm run sync:learnsets`, see "Champions learnsets"), `verified` and `source`. List only a Mega
+  Stone, not its Mega Evolution: the build makes a Mega legal whenever its stone and the form it
+  evolves from are (`removeSpecies` can still ban it), even when the pinned Showdown package still
+  flags the Mega non-standard.
 - `src/state/genRegulations.ts`: add the same id and labels to the champions list.
 
 `verified: true` only with an authoritative source. When Showdown ships the format, move the

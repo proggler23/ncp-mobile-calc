@@ -219,8 +219,9 @@ export function speciesDe(
   const base = lookupDe(tables, 'species', baseEn)
   if (base.how === 'fallback') return direct
   const parts = forme.split('-')
-  if (parts[0] === 'Mega') {
-    const rest = parts.slice(1).join(' ')
+  if (parts.includes('Mega')) {
+    // "Mega-X", "Mega-Z" and "Curly-Mega" (Tatsugiri): Mega- prefix, other parts appended
+    const rest = parts.filter((p) => p !== 'Mega').join(' ')
     return { de: `Mega-${base.de}${rest ? ' ' + rest : ''}`, how: 'derived' }
   }
   if (parts[0] === 'Primal') return { de: `Proto-${base.de}`, how: 'derived' }

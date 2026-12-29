@@ -133,6 +133,14 @@ export function manualExtras(manual: ManualFile, gen: string): Extras {
   }
 }
 
+export interface Known {
+  species: Set<string>
+  items: Set<string>
+  moves: Set<string>
+  /** Mega Evolutions of the dex: id, base species, Mega Stone */
+  megas?: { id: string; base: string; item: string }[]
+}
+
 interface Lists {
   species: string[]
   items: string[]
@@ -202,19 +210,34 @@ function applyList(
 export function applyManual(
   base: Lists | undefined,
   m: ManualRegulation,
-  known: { species: Set<string>; items: Set<string>; moves: Set<string> },
+  known: Known,
   what: string,
 ): Lists {
+  const items = applyList(
+    base?.items,
+    m.items,
+    m.addItems,
+    m.removeItems,
+    known.items,
+    `${what} items`,
+  )
+  const species = applyList(
+    base?.species,
+    m.species,
+    m.addSpecies,
+    m.removeSpecies,
+    known.species,
+    `${what} species`,
+  )
+  // a Mega Evolution is legal when its base species and its stone are (unless removed explicitly)
+  const legal = new Set(species)
+  const removed = new Set(m.removeSpecies ?? [])
+  const megas = (known.megas ?? []).filter(
+    (x) => items.includes(x.item) && legal.has(x.base) && !removed.has(x.id),
+  )
   return {
-    species: applyList(
-      base?.species,
-      m.species,
-      m.addSpecies,
-      m.removeSpecies,
-      known.species,
-      `${what} species`,
-    ),
-    items: applyList(base?.items, m.items, m.addItems, m.removeItems, known.items, `${what} items`),
+    species: sortedUnique([...species, ...megas.map((x) => x.id)]),
+    items,
     // a move a regulation teaches through its learnset changes is legal in it
     moves: applyList(
       base?.moves ?? [...known.moves],
@@ -253,10 +276,15 @@ export function buildRegulations(
   }
   if (configs.filter((c) => c.default).length !== 1)
     throw new Error(`${gen}: exactly one regulation must be the default`)
-  const known = {
+  const known: Known = {
     species: new Set(raw.species.map((s) => s.id)),
     items: new Set(raw.items.map((i) => i.id)),
     moves: new Set(raw.moves.map((m) => m.id)),
+    megas: raw.species.flatMap((s) =>
+      s.isMega && s.base && s.requiredItem
+        ? [{ id: s.id, base: s.base, item: s.requiredItem }]
+        : [],
+    ),
   }
   // Process in dependency order (a manual `base` may be listed after the regulation in config.ts)
   const lists = new Map<string, Lists>()

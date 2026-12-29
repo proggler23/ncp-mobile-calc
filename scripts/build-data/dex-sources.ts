@@ -403,8 +403,28 @@ function loadPsMod(cfg: GenConfig & { source: { kind: 'ps' } }, extras: Extras):
       if (!dex[kind].get(id).exists) throw new Error(`${cfg.id}: extra ${kind} "${id}" is unknown`)
     }
   }
-  const xs = new Set(extras.species)
   const xi = new Set(extras.items)
+  // A Mega Stone a regulation allows brings its Mega Evolution along: Showdown flags new Megas
+  // non-standard (Future/Past) until its npm release catches up, and their legality follows the
+  // stone, so manual.json lists only the stone. The form it evolves from must be in the dex too
+  // (Tatsugiri-Droopy-Mega needs Tatsugiri-Droopy).
+  const inDex = (name: string) => {
+    const s = dex.species.get(name)
+    return legal(s) || extras.species.includes(s.id)
+  }
+  const xs = new Set([
+    ...extras.species,
+    ...dex.species
+      .all()
+      .filter(
+        (s) =>
+          s.isMega &&
+          s.requiredItem &&
+          xi.has(dex.items.get(s.requiredItem).id) &&
+          inDex(s.changesFrom ?? s.baseSpecies),
+      )
+      .map((s) => s.id),
+  ])
   const xm = new Set(extras.moves)
   const speciesAll = dex.species
     .all()
