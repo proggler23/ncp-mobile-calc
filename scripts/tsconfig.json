@@ -20,5 +20,5 @@
     "../src/data/version.ts",
     "../src/bridge/types.ts"
   ],
-  "exclude": ["./ncp-golden"]
+  "exclude": ["./ncp-golden", "./ncp-sync/parity.test.ts"]
 }

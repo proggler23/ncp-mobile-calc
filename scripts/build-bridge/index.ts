@@ -17,12 +17,13 @@ import {
   type EntityKind,
   type MapEntry,
 } from '../../src/bridge/types'
-import { loadNcpTables, type NcpTable } from './ncp-tables'
+import { loadNcpTables, type NcpBattleData, type NcpTable } from './ncp-tables'
 import {
   ABILITY_ALIASES,
   ABILITY_OVERRIDES,
   ITEM_OVERRIDES,
   MOVE_OVERRIDES,
+  SPECIES_ALIASES,
   SPECIES_OVERRIDES,
 } from './overrides'
 
@@ -115,6 +116,21 @@ function entryId(kind: EntityKind, rec: Rec): string {
   return toID(rec.en) === rec.id || kind !== 'moves' ? rec.id : toID(rec.en)
 }
 
+/** Species NCP re-types at runtime (plate / memory / weather), folded into the base entry. */
+const RETYPED = new Set(['arceus', 'silvally', 'castform'])
+
+/**
+ * Does our form have the battle data of the NCP entry it would be folded into? Gen 1 compares the
+ * Special stat only once (our SpD there is a later generation's).
+ */
+function sameBattleData(form: Rec, ncp: NcpBattleData | undefined, gen1: boolean): boolean {
+  const f = form as Rec & { bs?: number[]; types?: string[]; base?: string }
+  if (!ncp || !f.bs) return false
+  const pick = (bs: number[]) => (gen1 ? [...bs.slice(0, 4), bs[5]] : bs).join('/')
+  if (pick(f.bs) !== pick(ncp.bs)) return false
+  return f.types?.join('/') === ncp.types.join('/') || RETYPED.has(f.base ?? '')
+}
+
 function mapKind(
   kind: EntityKind,
   records: Rec[],
@@ -122,6 +138,8 @@ function mapKind(
   ncpDefault: Set<string>,
   hasNatDex: boolean,
   foreignRecords: Rec[],
+  ncpBattle?: Record<string, NcpBattleData>,
+  gen1 = false,
 ): KindResult {
   const byKey = indexRecords(records)
   const foreignByKey = indexRecords(foreignRecords)
@@ -152,6 +170,18 @@ function mapKind(
     const ncpByEntryId = new Map(
       entries.filter((e) => !(e[2] & FLAG_NCP_ONLY)).map((e) => [e[0], e] as const),
     )
+    const byId = new Map(records.map((r) => [r.id, r]))
+    for (const [ncp, aliases] of Object.entries(SPECIES_ALIASES)) {
+      const primary = entries.find((e) => e[1] === ncp && !(e[2] & FLAG_NCP_ONLY))
+      if (!primary) continue
+      for (const id of aliases) {
+        const r = byId.get(id)
+        if (r && !used.has(r)) {
+          used.add(r)
+          entries.push([id, ncp, (primary[2] & FLAG_NATDEX_ONLY) | FLAG_ALIAS])
+        }
+      }
+    }
     for (const r of records) {
       if (used.has(r)) continue
       // Gigantamax species: NCP has the base species plus a gmax toggle.
@@ -167,7 +197,9 @@ function mapKind(
       // type formes are re-typed by the runtime.
       const bases = [r.id.replace(/tera$/, ''), (r as { base?: string }).base ?? '']
       const target = bases.map((b) => ncpByEntryId.get(b)).find((e) => e !== undefined)
-      if (target) {
+      // Only fold into an entry with the same battle data: a Mega or regional form calculated as
+      // its base species would silently give wrong numbers (better: not calculable)
+      if (target && sameBattleData(r, ncpBattle?.[target[1]], gen1)) {
         used.add(r)
         entries.push([r.id, target[1], (target[2] & FLAG_NATDEX_ONLY) | FLAG_ALIAS])
       }
@@ -239,7 +271,16 @@ async function main() {
       for (const o of [...GENS].reverse()) {
         if (o.id !== g.id) pool.push(...(dexes.get(o.id) as DexFile)[kind])
       }
-      const res = mapKind(kind, dex[kind], full[kind], new Set(def[kind]), g.natdex, pool)
+      const res = mapKind(
+        kind,
+        dex[kind],
+        full[kind],
+        new Set(def[kind]),
+        g.natdex,
+        pool,
+        full.battle,
+        g.engine === 1,
+      )
       file[kind] = res.entries
       ;(coverage[g.id] ??= {})[kind] = {
         ncpOnly: [...res.ncpOnly].sort(),

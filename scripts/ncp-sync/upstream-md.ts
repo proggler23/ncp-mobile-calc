@@ -57,7 +57,9 @@ The hashes above are those of the UPSTREAM files. Files touched by a patch diffe
 
 Files under \`script_res/\` are copied byte-for-byte from the upstream clone, except where a patch in
 \`vendor/ncp-patches/\` is listed below. Only the data/engine scripts needed for damage computation
-are vendored (list: \`scripts/ncp-sync/config.ts\`). Not vendored: CSS, images, setdex files,
+are vendored (list: \`scripts/ncp-sync/config.ts\`). The curated set lists \`setdex_ncp-g9.js\` /
+\`setdex_ncp-g10.js\` are vendored as data only (never executed in the app; the upstream parity check
+compares them with our movepools). Not vendored: CSS, images, other setdex files,
 select2, jQuery, UI-only scripts (\`switch_mode.js\`, \`sidebars.js\`, \`statuscalc.js\`, \`user_teams.js\`,
 \`afd_res/*\`), \`legacy_scripts/\`.
 

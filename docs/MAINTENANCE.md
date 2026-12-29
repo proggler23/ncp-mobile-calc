@@ -13,8 +13,8 @@ job build-and-check  (read-only token)
   ncp:sync               (only if upstream main moved: re-vendor, bridge, goldens)
   build:bridge
   sync:learnsets --check (Champions learnsets vs Showdown master; anomaly on drift)
-  check:data --full      schema + count deltas + bridge coverage + vendor checksums
-                         + lint/typecheck/test/build
+  check:data --full      schema + count deltas + bridge coverage + upstream parity
+                         + vendor checksums + lint/typecheck/test/build
   -> artifact: update.patch (allowed paths only) + gate summary
 job publish          (contents + pull-requests write; runs no repository code)
   applies the patch after checking its paths
@@ -84,6 +84,7 @@ in the NCP sync result, `--base <ref>` to compare against another commit than `H
 | an NCP patch no longer applies to the new upstream                                                                                                                                        | anomaly |
 | the NCP engine reads a form input that is neither filled by the adapter nor ignored, e.g. a new upstream button (`scripts/ncp-sync/engine-inputs.ts`)                                     | anomaly |
 | Showdown master's Champions learnsets differ from the newest regulation's learnset changes, or that check failed (`sync:learnsets --check`)                                               | anomaly |
+| a value (types, base stats, move type/category/power) or a curated set differs from NCP without an entry in `parity-accepted.json`, or the parity check failed                            | anomaly |
 
 Thresholds live in `THRESHOLDS` (`scripts/check-data/gates.ts`). Notes (never affect the status):
 German names that fell back to English, usage stats that were unavailable (committed sets kept),
@@ -455,6 +456,41 @@ the update PR fails until each new input is resolved:
    labels, share keys (`src/share/v2.ts`, append only) and a golden variant in
    `scripts/ncp-golden/scenarios.mjs`; then move the selector to `ADAPTER`. If it has no calc
    relevance for us, add it to `IGNORED` with a comment instead.
+
+### Upstream parity (values and curated sets)
+
+NCP computes damage from its own data, while our pickers and labels come from Showdown. So the two
+can disagree without any name changing: a Champions balance change Showdown has not released yet,
+a form the bridge folds into the wrong NCP entry (a Mega calculated as the non-Mega form), or a
+movepool that does not offer a move NCP's own sets use. NCP itself has no learnsets (it offers every
+move to every species), so its curated sets (`setdex_ncp-g9.js` / `setdex_ncp-g10.js`, vendored as
+data only) are the only upstream statement about movepools.
+
+`scripts/ncp-sync/parity.ts` compares, for every generation, the types and base stats of every
+mapped species and the type, category and power of every mapped move with NCP's tables, and checks
+that every move of NCP's S/V and Champions sets is selectable for that species in our app (in any
+regulation, using the app's own `movesForSpecies`). Not differences: placeholder power (0/1:
+variable or fixed damage, Z/Max moves), the typeless generic Hidden Power, categories before gen 4,
+the single gen 1 Special stat, and Arceus/Silvally/Castform formes (NCP re-types them). Every
+remaining difference must be listed with a reason in `scripts/ncp-sync/parity-accepted.json`; the
+test `parity.test.ts` fails in CI otherwise. In the weekly gate (`check:data`, step 3b) the same
+test runs with `NCP_PARITY_RESULT=<file>` and reports instead of failing: anomaly `ncp-parity`
+(the refresh becomes a PR), accepted entries that no longer occur as a note.
+
+On an `ncp-parity` anomaly, for each difference:
+
+1. Our bug (wrong bridge mapping, missing form, movepool too small): fix it. The bridge only folds
+   a form into another NCP entry when its stats and types match that entry
+   (`sameBattleData` in `scripts/build-bridge/index.ts`); shared entries go in `SPECIES_ALIASES`
+   (`scripts/build-bridge/overrides.ts`).
+2. Showdown lags (e.g. a Champions balance change only on Showdown master): accept it with that
+   reason; it is display-only, because damage uses NCP's data.
+3. Upstream bug (NCP data differs from the game): accept it and report it upstream; NCP's data is
+   not patched silently.
+
+Record the current differences with
+`NCP_PARITY_WRITE=1 npx vitest run scripts/ncp-sync/parity.test.ts` (keeps existing reasons; new
+entries get `TODO`, which the test rejects until replaced by a reason).
 
 Adding a new ignored (non-engine) upstream script: extend `IGNORED_REFS` in
 `scripts/ncp-sync/config.ts`. Adding a new vendored script: add it to the hash list in UPSTREAM.md

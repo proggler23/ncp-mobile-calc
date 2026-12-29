@@ -36,7 +36,7 @@ cannot be calculated.
 | sm | moves | 719 | 718 | 1 | 0 | 0 | 725 | 718 | 7 |
 | sm | items | 297 | 282 | 13 | 2 | 0 | 339 | 282 | 57 |
 | sm | abilities | 233 | 233 | 0 | 0 | 0 | 233 | 233 | 0 |
-| lgpe | species | 184 | 184 | 0 | 0 | 0 | 188 | 185 | 3 |
+| lgpe | species | 184 | 184 | 0 | 0 | 0 | 188 | 184 | 4 |
 | lgpe | moves | 225 | 222 | 1 | 2 | 0 | 224 | 222 | 2 |
 | lgpe | items | 0 | 0 | 0 | 0 | 0 | 339 | 0 | 339 |
 | lgpe | abilities | 0 | 0 | 0 | 0 | 0 | 1 | 0 | 1 |
@@ -48,7 +48,7 @@ cannot be calculated.
 | sv | moves | 928 | 681 | 208 | 0 | 39 | 685 | 681 | 4 |
 | sv | items | 320 | 182 | 136 | 2 | 0 | 249 | 182 | 67 |
 | sv | abilities | 306 | 306 | 0 | 0 | 0 | 310 | 310 | 0 |
-| za | species | 501 | 499 | 1 | 1 | 0 | 513 | 512 | 1 |
+| za | species | 501 | 499 | 1 | 1 | 0 | 513 | 511 | 2 |
 | za | moves | 340 | 312 | 27 | 1 | 0 | 312 | 312 | 0 |
 | za | items | 170 | 70 | 96 | 4 | 0 | 249 | 70 | 179 |
 | za | abilities | 0 | 0 | 0 | 0 | 0 | 203 | 0 | 203 |
@@ -303,7 +303,7 @@ NCP-only, default dex (0): -
 
 NCP-only, National Dex only (0): -
 
-Showdown-only (3): Machamp, Machoke, Machop
+Showdown-only (4): Machamp, Machoke, Machop, Pinsir-Mega
 
 ### moves
 
@@ -405,7 +405,7 @@ NCP-only, default dex (1): Aegislash-Shield
 
 NCP-only, National Dex only (0): -
 
-Showdown-only (1): Klefki
+Showdown-only (2): Klefki, Slowpoke-Galar
 
 ### moves
 

@@ -83,6 +83,19 @@ export interface MovePool {
   learnsetReliable: boolean
 }
 
+const NOT_SKETCHABLE = new Set(['struggle', 'chatter'])
+const sketchCache = new Map<DataGenId, string[]>()
+/** Every move in some learnset of the generation, except those Sketch cannot copy. */
+function sketchable(gen: DataGenId): string[] {
+  let out = sketchCache.get(gen)
+  if (!out) {
+    const all = new Set(Object.values(getBridge(gen).data.learnsets).flat())
+    out = [...all].filter((id) => !NOT_SKETCHABLE.has(id)).sort()
+    sketchCache.set(gen, out)
+  }
+  return out
+}
+
 function engineMoveIds(b: Bridge, natDex: boolean): string[] {
   return b.map.moves.filter((e) => isPrimary(e) && (natDex || !isNatDexOnly(e))).map((e) => e[0])
 }
@@ -122,6 +135,9 @@ export function movesForSpecies(
       )
     }
   }
+  // Smeargle: Sketch copies any move that some species of the generation can use (NCP's sets use
+  // e.g. Follow Me, Decorate); the moves Sketch cannot copy stay out
+  if (learnset?.includes('sketch')) learnset = [...new Set([...learnset, ...sketchable(gen)])]
   const hits: string[] = []
   if (learnset) {
     for (const id of learnset) if (knownSet.has(id)) hits.push(id)

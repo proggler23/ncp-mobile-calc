@@ -25,7 +25,7 @@
     "build:version": "tsx scripts/build-data/version.ts",
     "docs:legal": "tsx scripts/docs-legal.ts",
     "og:image": "node scripts/generate-og-image.mjs",
-    "typecheck:scripts": "tsc -p scripts/tsconfig.json",
+    "typecheck:scripts": "tsc -p scripts/tsconfig.json && tsc -p scripts/ncp-sync/tsconfig.parity.json",
     "check:data": "tsx scripts/check-data/index.ts",
     "check:generated": "tsx scripts/check-data/generated.ts",
     "check:vendor": "tsx scripts/check-data/vendor.ts",

@@ -1,0 +1,232 @@
+{
+  "adv:move:rollingkick:type": {
+    "ncp": "Rolling Kick: Normal",
+    "ours": "Fighting",
+    "reason": "Upstream data bug: NCP types Rolling Kick as Normal (move_data.js); it is Fighting in every generation. Affects NCP's (and so our) damage; report upstream, do not patch locally."
+  },
+  "bw:move:rollingkick:type": {
+    "ncp": "Rolling Kick: Normal",
+    "ours": "Fighting",
+    "reason": "Upstream data bug: NCP types Rolling Kick as Normal (move_data.js); it is Fighting in every generation. Affects NCP's (and so our) damage; report upstream, do not patch locally."
+  },
+  "champions:move:meteorassault:bp": {
+    "ncp": "Meteor Assault: 170",
+    "ours": "150",
+    "reason": "Champions balance change (Meteor Assault 150 -> 170): Showdown master has it, the pinned npm pokemon-showdown 0.11.11 (newest release) predates it. Display only: damage uses NCP's value."
+  },
+  "champions:move:slash:bp": {
+    "ncp": "Slash: 80",
+    "ours": "70",
+    "reason": "Champions balance change (Slash 70 -> 80): Showdown master has it, the pinned npm pokemon-showdown 0.11.11 (newest release) predates it. Display only: damage uses NCP's value. Resolves when Showdown releases a new npm version."
+  },
+  "champions:set:Tatsugiri-Droopy": {
+    "ncp": "1 set(s)",
+    "ours": "species not in the app",
+    "reason": "Tatsugiri-Droopy / -Stretchy are not in our Champions dex (Showdown flags them non-standard there, NCP lists them); only the Curly form and Mega Tatsugiri are selectable."
+  },
+  "champions:set:Tatsugiri-Stretchy": {
+    "ncp": "1 set(s)",
+    "ours": "species not in the app",
+    "reason": "Tatsugiri-Droopy / -Stretchy are not in our Champions dex (Showdown flags them non-standard there, NCP lists them); only the Curly form and Mega Tatsugiri are selectable."
+  },
+  "dpp:move:rollingkick:type": {
+    "ncp": "Rolling Kick: Normal",
+    "ours": "Fighting",
+    "reason": "Upstream data bug: NCP types Rolling Kick as Normal (move_data.js); it is Fighting in every generation. Affects NCP's (and so our) damage; report upstream, do not patch locally."
+  },
+  "gsc:move:rollingkick:type": {
+    "ncp": "Rolling Kick: Normal",
+    "ours": "Fighting",
+    "reason": "Upstream data bug: NCP types Rolling Kick as Normal (move_data.js); it is Fighting in every generation. Affects NCP's (and so our) damage; report upstream, do not patch locally."
+  },
+  "lgpe:move:rollingkick:type": {
+    "ncp": "Rolling Kick: Normal",
+    "ours": "Fighting",
+    "reason": "Upstream data bug: NCP types Rolling Kick as Normal (move_data.js); it is Fighting in every generation. Affects NCP's (and so our) damage; report upstream, do not patch locally."
+  },
+  "lgpe:move:zippyzap:bp": {
+    "ncp": "Zippy Zap: 80",
+    "ours": "50",
+    "reason": "Upstream data bug: Zippy Zap has 50 BP in Let's Go (80 only from Scarlet/Violet). NCP uses 80, so damage differs from the game; report upstream."
+  },
+  "rby:move:rollingkick:type": {
+    "ncp": "Rolling Kick: Normal",
+    "ours": "Fighting",
+    "reason": "Upstream data bug: NCP types Rolling Kick as Normal (move_data.js); it is Fighting in every generation. Affects NCP's (and so our) damage; report upstream, do not patch locally."
+  },
+  "sm:move:rollingkick:type": {
+    "ncp": "Rolling Kick: Normal",
+    "ours": "Fighting",
+    "reason": "Upstream data bug: NCP types Rolling Kick as Normal (move_data.js); it is Fighting in every generation. Affects NCP's (and so our) damage; report upstream, do not patch locally."
+  },
+  "sm:species:minior:stats": {
+    "ncp": "Minior: 60/60/100/60/100/60",
+    "ours": "60/100/60/100/60/120",
+    "reason": "NCP's default \"Minior\" entry is the Meteor form (shields up, how it enters battle); Showdown's \"minior\" is the Core form. Our UI shows Core stats, the calculation uses Meteor (as NCP)."
+  },
+  "sm:species:wishiwashi:stats": {
+    "ncp": "Wishiwashi: 45/140/130/140/135/30",
+    "ours": "45/20/20/25/25/40",
+    "reason": "NCP's default \"Wishiwashi\" entry is the School form (how it battles from level 20 above 25% HP); Showdown's \"wishiwashi\" is Solo. Our UI shows Solo stats, the calculation uses School (as NCP)."
+  },
+  "sv:set:Scovillain": {
+    "ncp": "Pollen Puff",
+    "ours": "not selectable",
+    "reason": "Showdown's Scarlet/Violet learnset (gen 9 sources) has no Pollen Puff for Scovillain; the NCP set appears to use a move it cannot learn in S/V."
+  },
+  "sv:set:Ursaluna-Bloodmoon": {
+    "ncp": "Yawn",
+    "ours": "not selectable",
+    "reason": "Showdown's Scarlet/Violet learnset has no Yawn for Ursaluna-Bloodmoon; the NCP set appears to use a move it cannot learn in S/V."
+  },
+  "sv:set:Vaporeon": {
+    "ncp": "Recover",
+    "ours": "not selectable",
+    "reason": "Showdown's Scarlet/Violet learnset has no Recover for Vaporeon; the NCP set appears to use a move it cannot learn in S/V."
+  },
+  "sv:species:minior:stats": {
+    "ncp": "Minior: 60/60/100/60/100/60",
+    "ours": "60/100/60/100/60/120",
+    "reason": "NCP's default \"Minior\" entry is the Meteor form (shields up, how it enters battle); Showdown's \"minior\" is the Core form. Our UI shows Core stats, the calculation uses Meteor (as NCP)."
+  },
+  "sv:species:zoruahisui:stats": {
+    "ncp": "Zorua-Hisui: 40/60/40/80/40/70",
+    "ours": "35/60/40/85/40/70",
+    "reason": "Upstream data bug: Hisuian Zorua is 35/60/40/85/40/70; NCP has 40/60/40/80/40/70, so NCP's (and our) damage differs from the game; report upstream."
+  },
+  "swsh:species:wishiwashi:stats": {
+    "ncp": "Wishiwashi: 45/140/130/140/135/30",
+    "ours": "45/20/20/25/25/40",
+    "reason": "NCP's default \"Wishiwashi\" entry is the School form (how it battles from level 20 above 25% HP); Showdown's \"wishiwashi\" is Solo. Our UI shows Solo stats, the calculation uses School (as NCP)."
+  },
+  "xy:move:rollingkick:type": {
+    "ncp": "Rolling Kick: Normal",
+    "ours": "Fighting",
+    "reason": "Upstream data bug: NCP types Rolling Kick as Normal (move_data.js); it is Fighting in every generation. Affects NCP's (and so our) damage; report upstream, do not patch locally."
+  },
+  "za:move:aquajet:bp": {
+    "ncp": "Aqua Jet: 30",
+    "ours": "40",
+    "reason": "Legends Z-A change in NCP that our Z-A dex lacks: it comes from Showdown's gen9legends mod, which inherits Scarlet/Violet move and species data (known gap, see the za dex meta). Display only: damage uses NCP's value."
+  },
+  "za:move:bulletpunch:bp": {
+    "ncp": "Bullet Punch: 30",
+    "ours": "40",
+    "reason": "Legends Z-A change in NCP that our Z-A dex lacks: it comes from Showdown's gen9legends mod, which inherits Scarlet/Violet move and species data (known gap, see the za dex meta). Display only: damage uses NCP's value."
+  },
+  "za:move:bulletseed:bp": {
+    "ncp": "Bullet Seed: 15",
+    "ours": "25",
+    "reason": "Legends Z-A change in NCP that our Z-A dex lacks: it comes from Showdown's gen9legends mod, which inherits Scarlet/Violet move and species data (known gap, see the za dex meta). Display only: damage uses NCP's value."
+  },
+  "za:move:darkvoid:category": {
+    "ncp": "Dark Void: Special",
+    "ours": "Status",
+    "reason": "Legends Z-A change in NCP that our Z-A dex lacks: it comes from Showdown's gen9legends mod, which inherits Scarlet/Violet move and species data (known gap, see the za dex meta). Display only: damage uses NCP's value."
+  },
+  "za:move:doublehit:bp": {
+    "ncp": "Double Hit: 50",
+    "ours": "35",
+    "reason": "Legends Z-A change in NCP that our Z-A dex lacks: it comes from Showdown's gen9legends mod, which inherits Scarlet/Violet move and species data (known gap, see the za dex meta). Display only: damage uses NCP's value."
+  },
+  "za:move:dualwingbeat:bp": {
+    "ncp": "Dual Wingbeat: 45",
+    "ours": "40",
+    "reason": "Legends Z-A change in NCP that our Z-A dex lacks: it comes from Showdown's gen9legends mod, which inherits Scarlet/Violet move and species data (known gap, see the za dex meta). Display only: damage uses NCP's value."
+  },
+  "za:move:extremespeed:bp": {
+    "ncp": "Extreme Speed: 65",
+    "ours": "80",
+    "reason": "Legends Z-A change in NCP that our Z-A dex lacks: it comes from Showdown's gen9legends mod, which inherits Scarlet/Violet move and species data (known gap, see the za dex meta). Display only: damage uses NCP's value."
+  },
+  "za:move:firespin:bp": {
+    "ncp": "Fire Spin: 20",
+    "ours": "35",
+    "reason": "Legends Z-A change in NCP that our Z-A dex lacks: it comes from Showdown's gen9legends mod, which inherits Scarlet/Violet move and species data (known gap, see the za dex meta). Display only: damage uses NCP's value."
+  },
+  "za:move:frostbreath:bp": {
+    "ncp": "Frost Breath: 65",
+    "ours": "60",
+    "reason": "Legends Z-A change in NCP that our Z-A dex lacks: it comes from Showdown's gen9legends mod, which inherits Scarlet/Violet move and species data (known gap, see the za dex meta). Display only: damage uses NCP's value."
+  },
+  "za:move:machpunch:bp": {
+    "ncp": "Mach Punch: 30",
+    "ours": "40",
+    "reason": "Legends Z-A change in NCP that our Z-A dex lacks: it comes from Showdown's gen9legends mod, which inherits Scarlet/Violet move and species data (known gap, see the za dex meta). Display only: damage uses NCP's value."
+  },
+  "za:move:petaldance:bp": {
+    "ncp": "Petal Dance: 40",
+    "ours": "120",
+    "reason": "Legends Z-A change in NCP that our Z-A dex lacks: it comes from Showdown's gen9legends mod, which inherits Scarlet/Violet move and species data (known gap, see the za dex meta). Display only: damage uses NCP's value."
+  },
+  "za:move:pinmissile:bp": {
+    "ncp": "Pin Missile: 15",
+    "ours": "25",
+    "reason": "Legends Z-A change in NCP that our Z-A dex lacks: it comes from Showdown's gen9legends mod, which inherits Scarlet/Violet move and species data (known gap, see the za dex meta). Display only: damage uses NCP's value."
+  },
+  "za:move:poisonsting:bp": {
+    "ncp": "Poison Sting: 30",
+    "ours": "15",
+    "reason": "Legends Z-A change in NCP that our Z-A dex lacks: it comes from Showdown's gen9legends mod, which inherits Scarlet/Violet move and species data (known gap, see the za dex meta). Display only: damage uses NCP's value."
+  },
+  "za:move:quickattack:bp": {
+    "ncp": "Quick Attack: 30",
+    "ours": "40",
+    "reason": "Legends Z-A change in NCP that our Z-A dex lacks: it comes from Showdown's gen9legends mod, which inherits Scarlet/Violet move and species data (known gap, see the za dex meta). Display only: damage uses NCP's value."
+  },
+  "za:move:rockblast:bp": {
+    "ncp": "Rock Blast: 15",
+    "ours": "25",
+    "reason": "Legends Z-A change in NCP that our Z-A dex lacks: it comes from Showdown's gen9legends mod, which inherits Scarlet/Violet move and species data (known gap, see the za dex meta). Display only: damage uses NCP's value."
+  },
+  "za:move:rollout:bp": {
+    "ncp": "Rollout: 60",
+    "ours": "30",
+    "reason": "Legends Z-A change in NCP that our Z-A dex lacks: it comes from Showdown's gen9legends mod, which inherits Scarlet/Violet move and species data (known gap, see the za dex meta). Display only: damage uses NCP's value."
+  },
+  "za:move:sandtomb:bp": {
+    "ncp": "Sand Tomb: 20",
+    "ours": "35",
+    "reason": "Legends Z-A change in NCP that our Z-A dex lacks: it comes from Showdown's gen9legends mod, which inherits Scarlet/Violet move and species data (known gap, see the za dex meta). Display only: damage uses NCP's value."
+  },
+  "za:move:scaleshot:bp": {
+    "ncp": "Scale Shot: 15",
+    "ours": "25",
+    "reason": "Legends Z-A change in NCP that our Z-A dex lacks: it comes from Showdown's gen9legends mod, which inherits Scarlet/Violet move and species data (known gap, see the za dex meta). Display only: damage uses NCP's value."
+  },
+  "za:move:seedbomb:bp": {
+    "ncp": "Seed Bomb: 35",
+    "ours": "80",
+    "reason": "Legends Z-A change in NCP that our Z-A dex lacks: it comes from Showdown's gen9legends mod, which inherits Scarlet/Violet move and species data (known gap, see the za dex meta). Display only: damage uses NCP's value."
+  },
+  "za:move:trailblaze:bp": {
+    "ncp": "Trailblaze: 40",
+    "ours": "50",
+    "reason": "Legends Z-A change in NCP that our Z-A dex lacks: it comes from Showdown's gen9legends mod, which inherits Scarlet/Violet move and species data (known gap, see the za dex meta). Display only: damage uses NCP's value."
+  },
+  "za:move:triattack:bp": {
+    "ncp": "Tri Attack: 40",
+    "ours": "80",
+    "reason": "Legends Z-A change in NCP that our Z-A dex lacks: it comes from Showdown's gen9legends mod, which inherits Scarlet/Violet move and species data (known gap, see the za dex meta). Display only: damage uses NCP's value."
+  },
+  "za:move:tripleaxel:bp": {
+    "ncp": "Triple Axel: 40",
+    "ours": "20",
+    "reason": "Legends Z-A change in NCP that our Z-A dex lacks: it comes from Showdown's gen9legends mod, which inherits Scarlet/Violet move and species data (known gap, see the za dex meta). Display only: damage uses NCP's value."
+  },
+  "za:move:whirlpool:bp": {
+    "ncp": "Whirlpool: 20",
+    "ours": "35",
+    "reason": "Legends Z-A change in NCP that our Z-A dex lacks: it comes from Showdown's gen9legends mod, which inherits Scarlet/Violet move and species data (known gap, see the za dex meta). Display only: damage uses NCP's value."
+  },
+  "za:species:medicham:stats": {
+    "ncp": "Medicham: 60/84/75/60/75/80",
+    "ours": "60/60/75/60/75/80",
+    "reason": "Legends Z-A change in NCP that our Z-A dex lacks: it comes from Showdown's gen9legends mod, which inherits Scarlet/Violet move and species data (known gap, see the za dex meta). Display only: damage uses NCP's value."
+  },
+  "za:species:meditite:stats": {
+    "ncp": "Meditite: 30/56/55/40/55/60",
+    "ours": "30/40/55/40/55/60",
+    "reason": "Legends Z-A change in NCP that our Z-A dex lacks: it comes from Showdown's gen9legends mod, which inherits Scarlet/Violet move and species data (known gap, see the za dex meta). Display only: damage uses NCP's value."
+  }
+}

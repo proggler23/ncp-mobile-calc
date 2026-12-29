@@ -62,6 +62,19 @@ describe('gen map', () => {
 })
 
 describe('name mapping', () => {
+  it('forms fold into an NCP entry only with the same battle data', () => {
+    // NCP's shared Mega entries (was: the non-Mega base species)
+    expect(ncpName('champions', 'species', 'meowsticfmega')).toBe('Mega Meowstic')
+    expect(ncpName('za', 'species', 'tatsugiridroopymega')).toBe('Mega Tatsugiri')
+    expect(ncpName('za', 'species', 'magearnaoriginalmega')).toBe('Mega Magearna')
+    // NCP has no such form: not calculable rather than calculated as the base species
+    expect(ncpName('za', 'species', 'slowpokegalar')).toBeUndefined()
+    expect(ncpName('lgpe', 'species', 'pinsirmega')).toBeUndefined()
+    // cosmetic / re-typed formes still fold
+    expect(ncpName('sv', 'species', 'arceusfire')).toBe('Arceus')
+    expect(ncpName('sv', 'species', 'miniormeteor')).toBe('Minior')
+  })
+
   const cases: [DataGenId, string, string][] = [
     ['xy', 'charizardmegax', 'Mega Charizard X'],
     ['champions', 'charizardmegax', 'Mega Charizard X'],
@@ -194,6 +207,14 @@ describe('display names and pickers', () => {
   it('movesForSpecies adds typed Hidden Power for old gens', () => {
     const m = movesForSpecies('dpp', 'garchomp')
     expect(m.moveIds).toContain('hiddenpowerfire')
+  })
+
+  it('Smeargle can select any move Sketch copies (as in the game and in NCP sets)', () => {
+    const m = new Set(movesForSpecies('sv', 'smeargle').moveIds)
+    for (const id of ['sketch', 'followme', 'decorate', 'fakeout', 'spore'])
+      expect(m, id).toContain(id)
+    expect(m.has('struggle')).toBe(false)
+    expect(m.has('chatter')).toBe(false)
   })
 })
 

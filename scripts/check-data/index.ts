@@ -1,10 +1,12 @@
 /**
  * Validation gates for generated data (and optionally the whole repo).
  *
- *   npm run check:data                      schema + count deltas + bridge coverage diff
+ *   npm run check:data                      schema + count deltas + bridge coverage diff +
+ *                                           upstream parity (scripts/ncp-sync/parity.ts)
  *   npm run check:data -- --full            ... then lint, typecheck, tests (incl. goldens), build
  *   npm run check:data -- --merge a.json    fold in another result (e.g. ncp-sync) into the verdict
  *   options: --base <git ref> (default HEAD)  --out <dir> (default .cache/check-data)  --no-bridge
+ *            --no-parity
  *
  * Writes <out>/result.json (status pass|anomaly|fail + reasons) and <out>/result.md.
  * Exit code 1 only for `fail`; sets `status` in $GITHUB_OUTPUT when running in Actions.
@@ -16,6 +18,7 @@ import {
   mkdirSync,
   readFileSync,
   readdirSync,
+  rmSync,
   writeFileSync,
 } from 'node:fs'
 import path from 'node:path'
@@ -272,6 +275,31 @@ function main() {
     }
   }
 
+  // 3b. upstream parity: values and curated sets vs the original NCP calculator (a vitest run,
+  // because the app's movepool code needs Vite's module loading); never fails the gate itself,
+  // unexplained differences are an anomaly (scripts/ncp-sync/parity.ts)
+  const parityFile = path.join(ROOT, '.cache/parity/result.json')
+  if (!flag('--no-parity')) {
+    rmSync(parityFile, { force: true })
+    const p = run('upstream-parity', 'npx', ['vitest', 'run', 'scripts/ncp-sync/parity.test.ts'], {
+      NCP_PARITY_RESULT: parityFile,
+    })
+    if (p.status === 'fail' || !existsSync(parityFile)) {
+      reasons.push({
+        level: 'anomaly',
+        code: 'ncp-parity-failed',
+        message: `Upstream parity check did not run: ${p.detail ?? 'no result'}`,
+      })
+      checks.push({ ...p, status: 'anomaly' })
+    } else {
+      const r = JSON.parse(readFileSync(parityFile, 'utf8')) as GateResult
+      reasons.push(...r.reasons)
+      notes.push(...r.notes)
+      checks.push(...r.checks)
+      Object.assign(metrics, r.metrics)
+    }
+  }
+
   // 4. informational: German names that fell back to English
   const reportFile = path.join(ROOT, '.cache/build-data/report.json')
   if (existsSync(reportFile)) {
@@ -321,7 +349,12 @@ function main() {
     checks.push(run('typecheck', 'npm', ['run', '--silent', 'typecheck']))
     checks.push(run('typecheck-scripts', 'npm', ['run', '--silent', 'typecheck:scripts']))
     checks.push(run('vendor checksums', 'npm', ['run', '--silent', 'check:vendor']))
-    checks.push(run('test (incl. goldens)', 'npm', ['run', '--silent', 'test']))
+    // the parity test only reports here (step 3b): a known difference must be an anomaly, not a fail
+    checks.push(
+      run('test (incl. goldens)', 'npm', ['run', '--silent', 'test'], {
+        NCP_PARITY_RESULT: path.join(ROOT, '.cache/parity/full-run.json'),
+      }),
+    )
     checks.push(run('build (offline)', 'npm', ['run', '--silent', 'build:offline']))
   }
 

@@ -36,3 +36,14 @@ export const ABILITY_ALIASES: Record<string, string[]> = {
   'As One': ['asonespectrier'],
   'Embody Aspect': ['embodyaspecthearthflame', 'embodyaspectwellspring', 'embodyaspectcornerstone'],
 }
+
+/**
+ * Showdown species ids that NCP folds into one shared entry with the same stats (one-way,
+ * Showdown -> NCP). Without these the alias fallback would map them to their BASE species, whose
+ * stats differ (a Mega calculated as the non-Mega form).
+ */
+export const SPECIES_ALIASES: Record<string, string[]> = {
+  'Mega Meowstic': ['meowsticfmega'],
+  'Mega Tatsugiri': ['tatsugiridroopymega', 'tatsugiristretchymega'],
+  'Mega Magearna': ['magearnaoriginalmega'],
+}

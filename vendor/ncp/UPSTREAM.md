@@ -8,7 +8,9 @@
 
 Files under `script_res/` are copied byte-for-byte from the upstream clone, except where a patch in
 `vendor/ncp-patches/` is listed below. Only the data/engine scripts needed for damage computation
-are vendored (list: `scripts/ncp-sync/config.ts`). Not vendored: CSS, images, setdex files,
+are vendored (list: `scripts/ncp-sync/config.ts`). The curated set lists `setdex_ncp-g9.js` /
+`setdex_ncp-g10.js` are vendored as data only (never executed in the app; the upstream parity check
+compares them with our movepools). Not vendored: CSS, images, other setdex files,
 select2, jQuery, UI-only scripts (`switch_mode.js`, `sidebars.js`, `statuscalc.js`, `user_teams.js`,
 `afd_res/*`), `legacy_scripts/`.
 
@@ -34,6 +36,8 @@ rewrites this file, rebuilds the bridge maps and re-captures the golden tests.
 90e978355e20254adac006980e20c9ba0a3d9bd7d1a5866dea76a5439e1bea3d  script_res/move_data_za.js
 7adc03e1df3acc26a1cb790155c2b1983eb2e954b12ad6f793a17cd5ac56f8d3  script_res/nature_data.js
 e04d36974a35ed275d1375749bf3ccbf737226147de465727ebedeb10cc17b1b  script_res/pokedex.js
+5ab1ecda4405f7c3d4a8c11a3e8631316f5874944aaac570ef21b63d648a5a5b  script_res/setdex_ncp-g10.js
+5b4979b856bfc9a1de65cc06df2cdb079ac66838549dddb126322ef937e679ed  script_res/setdex_ncp-g9.js
 4e0cfd94e6796c137a9ba6cce28724927c2db37c746136574a86ac24c208a15b  script_res/stat_data.js
 f1fe4ab101d4a7ae13aa2d21658490df0924d1e3bf8ee19c2ea1870bcb36927a  script_res/type_data.js
 ```
