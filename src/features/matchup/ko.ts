@@ -1,4 +1,8 @@
+import type { DataGenId } from '../../bridge/types'
 import type { MoveResult } from '../../engine/types'
+import type { Lang } from '../../i18n'
+import { translateKo, type NameLookup } from '../../i18n/koText'
+import { getLib } from '../../state/lib'
 
 export type KoLevel = 'ko1' | 'ko1p' | 'ko2' | 'ko3' | 'none'
 
@@ -34,7 +38,24 @@ export function percentText(damageText: string, range: [number, number]): string
   return m?.[1] ?? `${range[0]} - ${range[1]}%`
 }
 
-/** The one-line result NCP shows for a move: `<description>: <damage> -- <KO chance>`. */
-export function moveLine(r: MoveResult): string {
-  return `${plainText(r.description)}: ${plainText(r.damageText)} -- ${plainText(r.koChance)}`
+/** NCP names -> display names of `gen` in `lang` (for the text translators). */
+export function nameLookup(gen: DataGenId, lang: Lang): NameLookup {
+  const { bridge } = getLib()
+  return (kind, ncp) => {
+    const id = bridge.showdownId(gen, kind, ncp)
+    return id ? bridge.displayName(gen, kind, id, lang) : undefined
+  }
+}
+
+/** NCP's KO chance text as plain text in `lang` (English when it cannot be translated). */
+export function koText(r: MoveResult, gen: DataGenId, lang: Lang): string {
+  return translateKo(plainText(r.koChance), lang, nameLookup(gen, lang))
+}
+
+/**
+ * The one-line result NCP shows for a move: `<description>: <damage> -- <KO chance>`. Without
+ * `ko` the engine's English KO text is used.
+ */
+export function moveLine(r: MoveResult, ko = plainText(r.koChance)): string {
+  return `${plainText(r.description)}: ${plainText(r.damageText)} -- ${ko}`
 }

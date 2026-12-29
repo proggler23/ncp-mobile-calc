@@ -1,7 +1,7 @@
 /** Sharing calcs: message text, link building and opening / undoing shared links. */
 import { GEN_META } from '../bridge/gens'
 import type { DataGenId, SavedSetLike } from '../bridge/types'
-import { moveLine } from '../features/matchup/ko'
+import { koText, moveLine } from '../features/matchup/ko'
 import type { MoveResult } from '../engine/types'
 import { trackShareOpen } from '../analytics'
 import { translate } from '../i18n'
@@ -82,7 +82,7 @@ export async function prepareShare(row: MoveResult, move: MoveRef): Promise<Shar
   const s = store.get()
   const { encodeShare } = await import('../share/codec')
   const url = shareUrl(await encodeShare(buildSharePayload(s, move)))
-  const text = `${moveLine(row)}\n${contextLine(s, s.lang)}`
+  const text = `${moveLine(row, koText(row, s.gen, s.lang))}\n${contextLine(s, s.lang)}`
   return { title: SHARE_TITLE, text, url, full: `${text}\n${url}` }
 }
 

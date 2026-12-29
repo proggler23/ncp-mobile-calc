@@ -7,7 +7,7 @@ import { Segmented } from '../../ui/controls'
 import { useDesktopPointer } from '../../ui/useDesktopPointer'
 import { useLongPress } from '../../ui/useLongPress'
 import { useSwipe } from '../../ui/useSwipe'
-import { koLevel, moveLine, percentText, plainText } from './ko'
+import { koLevel, koText, moveLine, percentText, plainText } from './ko'
 import { ShareSheet } from './ShareSheet'
 import { bestMove, summaryText } from './summary'
 
@@ -31,8 +31,11 @@ function Row({ r, name, reverse, initiallyOpen, onShare }: RowProps) {
   const desktop = useDesktopPointer()
   const share = () => onShare(ref.current!.getBoundingClientRect())
   const press = useLongPress(share)
-  const ko = plainText(r.koChance)
-  const level = koLevel(ko)
+  const gen = useApp((s) => s.gen)
+  const lang = useApp((s) => s.lang)
+  // classification reads the engine's English text; the display is translated
+  const level = koLevel(plainText(r.koChance))
+  const ko = koText(r, gen, lang)
   const rolls = (Array.isArray(r.damage[0]) ? (r.damage as number[][]) : [r.damage as number[]])
     .map((h) => h.join(', '))
     .join(' | ')
@@ -75,7 +78,7 @@ function Row({ r, name, reverse, initiallyOpen, onShare }: RowProps) {
       )}
       {open && (
         <div className="result__detail">
-          <p className="result__desc">{moveLine(r)}</p>
+          <p className="result__desc">{moveLine(r, ko)}</p>
           <p className="result__rolls">
             <strong>{t('res.rolls')}</strong> {rolls}
           </p>
